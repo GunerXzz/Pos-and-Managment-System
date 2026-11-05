@@ -29,14 +29,14 @@
             :title="isCollapsed ? 'Pidan Khmer Silk POS' : ''"
           >
             <div class="w-full h-full bg-[#230A0E] dark:bg-[#150E12] rounded-[14px] flex items-center justify-center">
-              <span class="text-xs font-serif font-black text-[#C5A059] tracking-wider uppercase">
+              <span class="text-xs font-black text-[#C5A059] tracking-wider uppercase font-sans">
                 PK
               </span>
             </div>
           </div>
 
           <div v-if="!isCollapsed" class="flex flex-col min-w-0 transition-opacity duration-200">
-            <h1 class="text-sm font-serif font-black text-white tracking-widest uppercase truncate leading-tight">
+            <h1 class="text-sm font-extrabold text-white tracking-widest uppercase truncate leading-tight font-sans">
               PIDAN KHMER
             </h1>
             <span class="text-[10px] text-[#C5A059] font-medium tracking-wide truncate mt-0.5">

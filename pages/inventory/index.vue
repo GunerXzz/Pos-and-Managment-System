@@ -314,7 +314,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import QrcodeVue from 'qrcode.vue'
 import Barcode128 from '~/components/Barcode128.vue'
 
@@ -325,11 +325,24 @@ const labelFormat = ref('both') // 'barcode' | 'qr' | 'both'
 const includePrice = ref(true)
 const includeCode = ref(true)
 
-// Search & filter state
+// Search & filter state connected to global search
+const { searchQuery: globalSearch } = useGlobalSearch()
 const searchQuery = ref('')
 const filterCategory = ref('')
 const filterStock = ref('')
 const filterType = ref('')
+
+watch(globalSearch, (val) => {
+  if (searchQuery.value !== val) {
+    searchQuery.value = val
+  }
+}, { immediate: true })
+
+watch(searchQuery, (val) => {
+  if (globalSearch.value !== val) {
+    globalSearch.value = val
+  }
+})
 
 const { products, categories, units, colors, deleteProduct: stateDeleteProduct, clearAllData } = usePosState()
 

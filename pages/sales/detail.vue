@@ -32,8 +32,8 @@
       <!-- Boutique Official Header -->
       <div class="mb-6 p-4 rounded-xl bg-white dark:bg-[#1A1D26] border border-gray-200 dark:border-gray-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 class="font-serif font-black text-xl text-themeRed dark:text-red-400 uppercase tracking-widest leading-tight">PIDAN KHMER SILK</h2>
-          <p class="font-serif text-xs text-themeGold font-bold">ពិតានសូត្រខ្មែរ • Authentic Cambodian Sacred Silk</p>
+          <h2 class="font-extrabold text-xl text-themeRed dark:text-red-400 uppercase tracking-widest leading-tight">PIDAN KHMER SILK</h2>
+          <p class="text-xs text-themeGold font-bold">ពិតានសូត្រខ្មែរ • Authentic Cambodian Sacred Silk</p>
           <p class="text-xs text-gray-500 mt-1">#18 Samdach Sothearos Blvd, Phnom Penh | Tel: +855 23 998 877</p>
         </div>
         <div class="text-left sm:text-right">

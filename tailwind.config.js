@@ -10,7 +10,7 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', '"Noto Sans Khmer"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-        serif: ['"Playfair Display"', '"Kantumruy Pro"', 'Georgia', 'serif'],
+        serif: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', '"Noto Sans Khmer"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"JetBrains Mono"', '"Kantumruy Pro"', 'monospace'],
         khmer: ['"Kantumruy Pro"', '"Noto Sans Khmer"', 'sans-serif'],
       },

@@ -8,7 +8,7 @@
           <span>/</span>
           <span class="text-stone-700 dark:text-stone-300 font-medium">Colors</span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-serif font-black tracking-tight text-stone-900 dark:text-stone-100">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100">
           Color Palette
         </h1>
         <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">

@@ -2092,231 +2092,179 @@
     <div id="printInvoiceContainer" class="hidden print:block text-black bg-white">
       
       <!-- ============================================== -->
-      <!-- FORMAT A: A5 BOUTIQUE INVOICE (148 x 210mm) -->
+      <!-- FORMAT A: STYLE 1 — MODERN MINIMALIST ATELIER A5 -->
       <!-- ============================================== -->
-      <div v-if="activePrintFormat === 'a5'" class="a5-print-sheet mx-auto p-4 font-sans text-xs bg-white text-stone-900">
-        <!-- 1. Top Header: Diamond Logo + Boutique Calligraphy + Invoice Title -->
-        <div class="flex items-center justify-between pb-2 mb-2 border-b-2 border-stone-800">
-          <!-- Left: Diamond Silk Emblem / Uploaded Logo -->
+      <div v-if="activePrintFormat === 'a5'" class="a5-print-sheet mx-auto p-6 font-sans text-xs bg-white text-stone-900 leading-normal">
+        
+        <!-- 1. Top Header: Modern Minimalist Brand Bar -->
+        <div class="flex items-start justify-between pb-4 border-b border-stone-200">
           <div class="flex items-center gap-3">
-            <div v-if="storeSettings.logo" class="w-13 h-13 rounded-lg overflow-hidden border border-stone-300 flex-shrink-0 bg-white flex items-center justify-center p-0.5">
+            <div v-if="storeSettings.logo" class="w-12 h-12 rounded-lg overflow-hidden border border-stone-200 flex-shrink-0 bg-white flex items-center justify-center p-1">
               <img :src="storeSettings.logo" :alt="storeSettings.nameEn" class="max-w-full max-h-full object-contain" />
             </div>
-            <div v-else class="w-12 h-12 flex-shrink-0 bg-stone-900 rounded-xl flex flex-col items-center justify-center text-white p-1 border border-stone-800">
-              <span class="font-moul text-[11px] leading-none">ពិដាន</span>
-              <span class="text-[7.5px] font-bold text-amber-200 leading-none mt-0.5">សូត្រខ្មែរ</span>
+            <div v-else class="w-10 h-10 rounded-lg bg-stone-900 flex items-center justify-center text-white font-extrabold text-sm tracking-wider">
+              PK
             </div>
             <div>
-              <h2 class="font-moul text-base text-stone-900 tracking-wide leading-tight">
-                {{ storeSettings.nameKh || 'ពិដានសូត្រខ្មែរ' }}
-              </h2>
-              <p class="text-[10px] font-bold text-stone-600 uppercase tracking-widest leading-none mt-0.5">
+              <h1 class="text-base font-extrabold text-stone-900 tracking-tight leading-tight uppercase">
                 {{ storeSettings.nameEn || 'PIDAN KHMER SILK' }}
+              </h1>
+              <p class="text-[10px] text-stone-500 font-medium">
+                {{ storeSettings.nameKh || 'ពិតានសូត្រខ្មែរ' }} • Boutique & Tailoring Studio
+              </p>
+              <p class="text-[9.5px] text-stone-400 mt-0.5">
+                {{ storeSettings.address || '#18 Samdach Sothearos Blvd, Phnom Penh' }} | Tel: {{ storeSettings.phone || '+855 23 998 877' }}
               </p>
             </div>
           </div>
 
-          <!-- Center/Right: Bilingual Document Heading -->
+          <!-- Document Tag -->
           <div class="text-right">
-            <h1 class="font-koulen text-xl text-stone-900 tracking-wider leading-none">
-              វិក្កយបត្រ / INVOICE
-            </h1>
-            <span class="text-[9px] font-mono text-stone-500 uppercase tracking-widest block mt-0.5">
-              Official Boutique Receipt
+            <span class="inline-block px-2.5 py-0.5 rounded text-[10px] font-extrabold tracking-widest bg-stone-100 text-stone-800 uppercase">
+              INVOICE
             </span>
-          </div>
-        </div>
-
-        <!-- 2. Customer & Invoice Metadata Grid (2 Columns, matching photo) -->
-        <div class="grid grid-cols-2 gap-3 text-xs text-stone-800 mb-2.5 pb-2 border-b border-stone-300">
-          <!-- Left Column: Customer Details -->
-          <div class="space-y-1 text-[11px] leading-tight">
-            <div class="flex">
-              <span class="w-28 font-bold text-stone-700">អតិថិជន / Customer</span>
-              <span class="font-bold text-stone-900">: {{ completedInvoice.customerName || checkoutForm.customer_name || 'General Customer' }}</span>
+            <div class="text-sm font-mono font-bold text-stone-900 mt-1">
+              #{{ completedInvoice.invoiceNo || 'POS26/0030' }}
             </div>
-            <div class="flex">
-              <span class="w-28 font-bold text-stone-700">ទូរស័ព្ទលេខ / Tel</span>
-              <span class="font-mono text-stone-900">: {{ completedInvoice.customerPhone || checkoutForm.customer_phone || '-' }}</span>
-            </div>
-            <div class="flex">
-              <span class="w-28 font-bold text-stone-700">អាសយដ្ឋាន / Address</span>
-              <span class="text-stone-700 truncate max-w-[190px]">: {{ storeSettings.address || '#18 Samdach Sothearos Blvd, Phnom Penh' }}</span>
-            </div>
-          </div>
-
-          <!-- Right Column: Invoice Reference & Cashier Details -->
-          <div class="space-y-1 text-[11px] leading-tight text-right md:text-left">
-            <div class="flex justify-between md:justify-start">
-              <span class="w-32 font-bold text-stone-700">វិក្កយបត្រ / Invoice NO</span>
-              <span class="font-mono font-bold text-stone-900">: {{ completedInvoice.invoiceNo || 'POS26/0030' }}</span>
-            </div>
-            <div class="flex justify-between md:justify-start">
-              <span class="w-32 font-bold text-stone-700">កាលបរិច្ឆេទ / Date</span>
-              <span class="font-mono text-stone-900">: {{ completedInvoice.date || new Date().toLocaleDateString('en-GB') }}</span>
-            </div>
-            <div class="flex justify-between md:justify-start">
-              <span class="w-32 font-bold text-stone-700">អត្រាប្តូរប្រាក់ / Rate</span>
-              <span class="font-mono text-stone-900">: {{ formatKHR(exchangeRate) }} ៛</span>
-            </div>
-            <div class="flex justify-between md:justify-start">
-              <span class="w-32 font-bold text-stone-700">អ្នកគិតលុយ / Cashier</span>
-              <span class="font-bold text-stone-900">: {{ storeSettings.cashierName || 'SEANG Kimpheng' }}</span>
+            <div class="text-[10px] text-stone-500 font-mono mt-0.5">
+              {{ completedInvoice.date || new Date().toLocaleDateString('en-GB') }}
             </div>
           </div>
         </div>
 
-        <!-- 3. Amber Silk Items Table with 10-Row Standard Grid -->
-        <div class="mb-2.5">
-          <table class="w-full text-left border-collapse border border-stone-800 text-xs">
+        <!-- 2. Client & Transaction Minimalist Strip -->
+        <div class="grid grid-cols-3 gap-4 py-3.5 border-b border-stone-200 text-[11px]">
+          <div>
+            <span class="text-[9px] font-bold text-stone-400 uppercase tracking-wider block mb-0.5">Billed To</span>
+            <p class="font-bold text-stone-900">{{ completedInvoice.customerName || checkoutForm.customer_name || 'Walk-in Customer' }}</p>
+            <p class="text-stone-500 font-mono text-[10px]">{{ completedInvoice.customerPhone || checkoutForm.customer_phone || 'N/A' }}</p>
+          </div>
+          <div>
+            <span class="text-[9px] font-bold text-stone-400 uppercase tracking-wider block mb-0.5">Payment Details</span>
+            <p class="font-bold text-stone-900">{{ completedInvoice.paymentMethod || (paymentMethod === 'scan' ? 'ABA PAY / KHQR' : 'Cash') }}</p>
+            <p class="text-stone-500 text-[10px]">Exchange Rate: 1$ = {{ formatKHR(exchangeRate) }} ៛</p>
+          </div>
+          <div class="text-right">
+            <span class="text-[9px] font-bold text-stone-400 uppercase tracking-wider block mb-0.5">Cashier / Staff</span>
+            <p class="font-bold text-stone-900">{{ storeSettings.cashierName || 'SEANG Kimpheng' }}</p>
+            <p class="text-stone-500 text-[10px]">Atelier Terminal 01</p>
+          </div>
+        </div>
+
+        <!-- 3. Clean Minimalist Items Table -->
+        <div class="py-3">
+          <table class="w-full text-left border-collapse text-xs">
             <thead>
-              <tr class="bg-[#E5A93C] text-stone-950 font-bold border-b border-stone-800 text-[10.5px]">
-                <th class="py-1 px-1.5 w-9 text-center border-r border-stone-800 leading-tight">ល.រ<br><span class="text-[8.5px] font-mono">N°</span></th>
-                <th class="py-1 px-2 border-r border-stone-800 leading-tight">បរិយាយ<br><span class="text-[8.5px]">Description</span></th>
-                <th class="py-1 px-1.5 w-18 text-center border-r border-stone-800 leading-tight">ចំនួន<br><span class="text-[8.5px]">Qty</span></th>
-                <th class="py-1 px-1.5 w-18 text-right border-r border-stone-800 leading-tight">តំលៃ<br><span class="text-[8.5px]">Price</span></th>
-                <th class="py-1 px-1.5 w-24 text-center border-r border-stone-800 leading-tight">បញ្ចុះតំលៃ<br><span class="text-[8.5px]">Discount</span></th>
-                <th class="py-1 px-2 w-20 text-right leading-tight">សរុប<br><span class="text-[8.5px]">Sub Total</span></th>
+              <tr class="border-b border-stone-200 text-[10px] font-bold text-stone-400 uppercase tracking-wider">
+                <th class="py-2 px-1 text-center w-8">#</th>
+                <th class="py-2 px-2">Description</th>
+                <th class="py-2 px-2 text-center w-16">Qty</th>
+                <th class="py-2 px-2 text-right w-20">Rate</th>
+                <th class="py-2 px-2 text-right w-20">Discount</th>
+                <th class="py-2 px-2 text-right w-24">Amount</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-stone-300">
-              <!-- Real Active Items -->
+            <tbody class="divide-y divide-stone-100 text-[11px]">
               <tr 
                 v-for="(item, printIdx) in (completedInvoice.items?.length ? completedInvoice.items : cart)" 
-                :key="'a5-print-'+(item.cartItemId || item.id || printIdx)+'-'+printIdx" 
-                class="text-[11px] leading-tight"
+                :key="'a5-print-'+(item.cartItemId || item.id || printIdx)+'-'+printIdx"
+                class="hover:bg-stone-50/50"
               >
-                <td class="py-1 px-1.5 text-center font-mono font-bold text-stone-700 border-r border-stone-300">{{ printIdx + 1 }}</td>
-                <td class="py-1 px-2 border-r border-stone-300 font-bold text-stone-900">
-                  {{ item.code ? item.code + '-' : '' }}{{ item.name }}
+                <td class="py-2 px-1 text-center font-mono text-stone-400">{{ printIdx + 1 }}</td>
+                <td class="py-2 px-2">
+                  <span class="font-bold text-stone-900 block">{{ item.name }}</span>
+                  <span v-if="item.code" class="text-[9.5px] font-mono text-stone-500">{{ item.code }}</span>
                 </td>
-                <td class="py-1 px-1.5 text-center font-mono border-r border-stone-300 whitespace-nowrap">
-                  {{ (item.quantity || 1).toFixed(2) }} {{ item.unit === 'kben' ? 'ក្បិន' : (item.unit === 'm' ? 'ម៉ែត្រ' : item.unit) }}
+                <td class="py-2 px-2 text-center font-mono text-stone-700 whitespace-nowrap">
+                  {{ (item.quantity || 1).toFixed(2) }} {{ item.unit === 'kben' ? 'ក្បិន' : (item.unit === 'm' ? 'm' : item.unit) }}
                 </td>
-                <td class="py-1 px-1.5 text-right font-mono border-r border-stone-300 whitespace-nowrap">
+                <td class="py-2 px-2 text-right font-mono text-stone-700 whitespace-nowrap">
                   ${{ item.price.toFixed(2) }}
                 </td>
-                <td class="py-1 px-1.5 text-center font-mono text-[10px] border-r border-stone-300 whitespace-nowrap">
-                  {{ item.discount ? '(' + item.discount + (item.discountType === 'fixed' ? '$' : '%') + ') $' + getItemDiscountAmount(item).toFixed(2) : '-' }}
+                <td class="py-2 px-2 text-right font-mono text-stone-500 whitespace-nowrap">
+                  {{ item.discount ? '-$' + getItemDiscountAmount(item).toFixed(2) : '—' }}
                 </td>
-                <td class="py-1 px-2 text-right font-mono font-bold text-stone-900 whitespace-nowrap">
+                <td class="py-2 px-2 text-right font-mono font-bold text-stone-900 whitespace-nowrap">
                   ${{ (item.price * item.quantity - getItemDiscountAmount(item)).toFixed(2) }}
                 </td>
-              </tr>
-              <!-- Padded Blank Lined Rows up to 10 Rows (matching the photo) -->
-              <tr 
-                v-for="padIdx in Math.max(0, 10 - (completedInvoice.items?.length ? completedInvoice.items.length : cart.length))" 
-                :key="'a5-pad-'+padIdx" 
-                class="text-[11px] h-5"
-              >
-                <td class="py-1 px-1.5 text-center font-mono text-stone-400 border-r border-stone-200">
-                  {{ (completedInvoice.items?.length ? completedInvoice.items.length : cart.length) + padIdx }}
-                </td>
-                <td class="py-1 px-2 border-r border-stone-200">&nbsp;</td>
-                <td class="py-1 px-1.5 border-r border-stone-200">&nbsp;</td>
-                <td class="py-1 px-1.5 border-r border-stone-200">&nbsp;</td>
-                <td class="py-1 px-1.5 border-r border-stone-200">&nbsp;</td>
-                <td class="py-1 px-2">&nbsp;</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <!-- 4. Footer Section: Split Dual ABA PAY Cards (Left) & Bordered Totals Grid (Right) -->
-        <div class="grid grid-cols-12 gap-3 pt-1 border-t-2 border-stone-800">
+        <!-- 4. Financial Summary & ABA Pay KHQR Section -->
+        <div class="border-t border-stone-200 pt-3 mt-1 grid grid-cols-12 gap-4 items-start">
           
-          <!-- Left: Thank You & Dual ABA PAY QR Cards (Matching Photo) -->
-          <div class="col-span-7 flex flex-col justify-between">
-            <div class="text-[11px] font-bold text-stone-800 italic mb-1.5">
-              {{ storeSettings.footerNote || 'Thank you!!!' }}
+          <!-- Left: ABA PAY KHQR Card (Minimalist Modern) -->
+          <div class="col-span-6 flex items-center gap-3 p-2.5 rounded-xl border border-stone-200 bg-stone-50/50">
+            <div class="w-14 h-14 bg-white p-0.5 rounded-lg border border-stone-200 flex-shrink-0 flex items-center justify-center">
+              <ReceiptCode 
+                :value="'https://link.payway.com.kh/aba?id=' + (storeSettings.abaAccount1 || '168388886')" 
+                mode="qr" 
+                :show-text="false"
+                :qr-size="50"
+              />
             </div>
-
-            <!-- Dual ABA PAY Cards Side-by-Side -->
-            <div class="grid grid-cols-2 gap-2">
-              <!-- ABA Card 1 -->
-              <div class="border border-stone-400 rounded-lg p-1.5 text-center bg-white">
-                <div class="text-[8px] font-bold text-stone-700 leading-tight">ស្កេនដើម្បីទូទាត់ប្រាក់</div>
-                <div class="text-[7px] text-stone-500 font-bold tracking-tight uppercase">SCAN FOR PAYMENT</div>
-                <!-- Official ABA PAY Badge -->
-                <div class="inline-flex items-center justify-center gap-1 bg-[#005C8A] text-white px-2 py-0.5 rounded text-[8.5px] font-black my-1 tracking-wider">
-                  <span>ABA</span>
-                  <span class="text-rose-400 font-serif">'</span>
-                  <span class="text-[7.5px] tracking-normal font-sans">PAY</span>
-                </div>
-                <!-- Scannable Dynamic QR -->
-                <div class="w-14 h-14 mx-auto my-0.5 flex items-center justify-center p-0.5 bg-white border border-stone-300 rounded">
-                  <ReceiptCode 
-                    :value="'https://link.payway.com.kh/aba?id=' + (storeSettings.abaAccount1 || '168388886')" 
-                    mode="qr" 
-                    :show-text="false"
-                    :qr-size="48"
-                  />
-                </div>
-                <div class="font-mono font-bold text-[9px] text-stone-900 tracking-tight">{{ storeSettings.abaAccount1 || '168 388 886' }}</div>
-                <div class="text-[7.5px] font-bold text-stone-600 uppercase truncate">{{ storeSettings.abaName1 || 'PIDAN KHMER SILK' }}</div>
-              </div>
-
-              <!-- ABA Card 2 -->
-              <div class="border border-stone-400 rounded-lg p-1.5 text-center bg-white">
-                <div class="text-[8px] font-bold text-stone-700 leading-tight">ស្កេនដើម្បីទូទាត់ប្រាក់</div>
-                <div class="text-[7px] text-stone-500 font-bold tracking-tight uppercase">SCAN FOR PAYMENT</div>
-                <!-- Official ABA PAY Badge -->
-                <div class="inline-flex items-center justify-center gap-1 bg-[#005C8A] text-white px-2 py-0.5 rounded text-[8.5px] font-black my-1 tracking-wider">
-                  <span>ABA</span>
-                  <span class="text-rose-400 font-serif">'</span>
-                  <span class="text-[7.5px] tracking-normal font-sans">PAY</span>
-                </div>
-                <!-- Scannable Dynamic QR -->
-                <div class="w-14 h-14 mx-auto my-0.5 flex items-center justify-center p-0.5 bg-white border border-stone-300 rounded">
-                  <ReceiptCode 
-                    :value="'https://link.payway.com.kh/aba?id=' + (storeSettings.abaAccount2 || '000594815')" 
-                    mode="qr" 
-                    :show-text="false"
-                    :qr-size="48"
-                  />
-                </div>
-                <div class="font-mono font-bold text-[9px] text-stone-900 tracking-tight">{{ storeSettings.abaAccount2 || '000 594 815' }}</div>
-                <div class="text-[7.5px] font-bold text-stone-600 uppercase truncate">{{ storeSettings.abaName2 || 'PIDAN KHMER SILK' }}</div>
-              </div>
+            <div class="text-[10px] leading-tight min-w-0">
+              <span class="font-bold text-stone-900 block">SCAN TO PAY (KHQR)</span>
+              <span class="text-stone-500 font-mono text-[9px] block mt-0.5">Acc: {{ storeSettings.abaAccount1 || '168 388 886' }}</span>
+              <span class="text-stone-500 text-[9px] uppercase truncate block">{{ storeSettings.abaName1 || 'PIDAN KHMER SILK' }}</span>
             </div>
           </div>
 
-          <!-- Right: Bordered Financial Summary Grid (Identical to Photo) -->
-          <div class="col-span-5">
-            <div class="border-2 border-stone-900 text-[11px] text-stone-900 divide-y divide-stone-900 bg-white">
-              <div class="flex justify-between items-center py-1 px-2 font-bold">
-                <span>សរុបទឹកប្រាក់ / Total</span>
-                <span class="font-mono text-sm">${{ (completedInvoice.total || cartTotal).toFixed(2) }}</span>
-              </div>
-              <div class="flex justify-between items-center py-1 px-2 font-bold bg-stone-50">
-                <span>ចំនួនទឹកប្រាក់ជារៀល / Riel</span>
-                <span class="font-mono text-xs">៛{{ formatKHR(completedInvoice.totalKHR || cartTotalKHR) }}</span>
-              </div>
-              <div class="flex justify-between items-center py-0.5 px-2 text-stone-700">
-                <span>ប្រាក់បានបង់ / Paid Amount</span>
-                <span class="font-mono">${{ (completedInvoice.cashTenderedUSD ? completedInvoice.cashTenderedUSD.toFixed(2) : (paymentMethod === 'scan' ? (completedInvoice.total || cartTotal).toFixed(2) : '0.00')) }}</span>
-              </div>
-              <div class="flex justify-between items-center py-0.5 px-2 text-stone-700 bg-stone-50">
-                <span>ប្រាក់នៅសល់ / Balance</span>
-                <span class="font-mono">${{ (paymentMethod === 'scan' ? '0.00' : (completedInvoice.changeUSD ? '0.00' : (completedInvoice.total || cartTotal).toFixed(2))) }}</span>
-              </div>
-              <div class="flex justify-between items-center py-1 px-2 font-bold">
-                <span>ប្រាក់នៅសល់សរុប / Total Balance</span>
-                <span class="font-mono text-sm">${{ (paymentMethod === 'scan' ? '0.00' : (completedInvoice.changeUSD ? '0.00' : (completedInvoice.total || cartTotal).toFixed(2))) }}</span>
-              </div>
+          <!-- Right: Totals Card (Clean Minimalist Lines) -->
+          <div class="col-span-6 space-y-1.5 text-xs">
+            <div class="flex justify-between text-stone-600 text-[11px]">
+              <span>Subtotal:</span>
+              <span class="font-mono">${{ (completedInvoice.total || cartTotal).toFixed(2) }}</span>
+            </div>
+            <div class="flex justify-between text-stone-600 text-[11px]">
+              <span>Tax / VAT (0%):</span>
+              <span class="font-mono">$0.00</span>
+            </div>
+            <div class="flex justify-between items-baseline pt-1.5 border-t border-stone-200 text-stone-900 font-extrabold text-sm">
+              <span>Total USD:</span>
+              <span class="font-mono text-base">${{ (completedInvoice.total || cartTotal).toFixed(2) }}</span>
+            </div>
+            <div class="flex justify-between text-[11px] text-stone-500 font-mono">
+              <span>Total KHR:</span>
+              <span>៛{{ formatKHR(completedInvoice.totalKHR || cartTotalKHR) }}</span>
             </div>
           </div>
         </div>
 
-        <!-- 5. Signatures Strip (Seller & Buyer) -->
-        <div class="grid grid-cols-2 gap-8 pt-4 pb-1 text-center text-[10px] text-stone-800">
-          <div>
-            <div class="font-bold mb-4">អ្នកលក់ / Seller Signature</div>
-            <div class="border-b-2 border-dotted border-stone-500 w-36 mx-auto"></div>
+        <!-- 5. E-Invoice Verification Strip (Barcode & QR Code) -->
+        <div class="mt-4 pt-3 border-t border-dashed border-stone-200 flex items-center justify-between text-[9px] text-stone-500">
+          <div class="flex items-center gap-2">
+            <ReceiptCode 
+              :value="completedInvoice.invoiceNo || 'POS26/0030'" 
+              mode="qr" 
+              :qr-size="40" 
+              :show-text="false" 
+            />
+            <div>
+              <span class="font-mono font-bold text-stone-900 block text-[9.5px]">AUTHENTIC ATELIER E-INVOICE</span>
+              <span class="font-mono">Ref: {{ completedInvoice.invoiceNo || 'POS26/0030' }}</span>
+            </div>
           </div>
-          <div>
-            <div class="font-bold mb-4">អ្នកទិញ / Buyer Signature</div>
-            <div class="border-b-2 border-dotted border-stone-500 w-36 mx-auto"></div>
+
+          <div class="flex flex-col items-end">
+            <ReceiptCode 
+              :value="completedInvoice.invoiceNo || 'POS26/0030'" 
+              mode="barcode" 
+              :barcode-height="22" 
+              :barcode-width="'160px'" 
+              :show-text="true" 
+            />
+          </div>
+        </div>
+
+        <!-- 6. Footer Thank You & Signature -->
+        <div class="mt-4 pt-3 border-t border-stone-100 flex justify-between items-end text-[9px] text-stone-400">
+          <p>{{ storeSettings.footerNote || 'Thank you for your valued patronage. Handcrafted authentic Khmer silk.' }}</p>
+          <div class="text-right">
+            <div class="w-32 border-b border-stone-300 mb-1"></div>
+            <span>Authorized Signature</span>
           </div>
         </div>
       </div>
@@ -2367,7 +2315,7 @@
         <div class="text-center mt-3 pt-2 border-t border-dashed border-stone-300">
           <ReceiptCode 
             :value="completedInvoice.invoiceNo || 'PK-INV-001'" 
-            :mode="receiptCodeFormat" 
+            mode="both" 
             :barcode-height="30"
             :qr-size="65"
           />

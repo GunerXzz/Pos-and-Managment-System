@@ -8,7 +8,7 @@
           <span>/</span>
           <span class="text-stone-700 dark:text-stone-300 font-medium">Reports</span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-serif font-black tracking-tight text-stone-900 dark:text-stone-100">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100">
           Analytics & Reports
         </h1>
         <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
@@ -34,7 +34,7 @@
       <!-- Toolbar & Title -->
       <div class="p-4 sm:p-5 border-b border-stone-200/70 dark:border-stone-800/80 flex items-center justify-between">
         <div>
-          <h2 class="font-serif font-bold text-sm text-stone-900 dark:text-stone-100">
+          <h2 class="font-bold text-sm text-stone-900 dark:text-stone-100">
             Export History & Generated Documents
           </h2>
           <p class="text-[11px] text-stone-400">Click download to export current reactive data directly to CSV</p>
@@ -109,7 +109,7 @@
     >
       <div class="bg-white dark:bg-[#1A181C] rounded-3xl shadow-2xl w-full max-w-md overflow-hidden p-6 border border-stone-200/70 dark:border-stone-800/80 space-y-4">
         <div class="flex justify-between items-center border-b border-stone-200/70 dark:border-stone-800/80 pb-3">
-          <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-stone-100">
+          <h3 class="font-bold text-lg text-stone-900 dark:text-stone-100">
             Generate Store Report
           </h3>
           <button 

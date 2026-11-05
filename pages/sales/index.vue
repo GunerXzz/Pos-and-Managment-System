@@ -33,18 +33,24 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-if="sales.length === 0">
+            <tr v-if="filteredSales.length === 0">
               <td colspan="8" class="p-10 text-center text-gray-400">
                 <div class="flex flex-col items-center justify-center">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-400 mb-2 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
-                  <p class="font-bold text-sm text-gray-500">No sales transactions recorded yet</p>
-                  <p class="text-xs text-gray-400 mt-1">Completed sales on the POS screen will appear here automatically</p>
+                  <p class="font-bold text-sm text-gray-500">
+                    <span v-if="searchQuery">No transactions matching "{{ searchQuery }}"</span>
+                    <span v-else>No sales transactions recorded yet</span>
+                  </p>
+                  <p class="text-xs text-gray-400 mt-1">
+                    <span v-if="searchQuery">Try adjusting your search query or clear the filter</span>
+                    <span v-else>Completed sales on the POS screen will appear here automatically</span>
+                  </p>
                 </div>
               </td>
             </tr>
-            <tr v-for="sale in sales" :key="sale.id" class="border-b border-gray-100 dark:border-gray-800 hover:bg-red-50 dark:hover:bg-red-900/10 transition">
+            <tr v-for="sale in filteredSales" :key="sale.id" class="border-b border-gray-100 dark:border-gray-800 hover:bg-red-50 dark:hover:bg-red-900/10 transition">
               <td class="p-4 font-mono font-bold text-themeRed dark:text-red-400">{{ sale.reference_no }}</td>
               <td class="p-4 text-sm text-gray-600 dark:text-gray-300">
                 <div class="font-semibold">{{ sale.date }}</div>
@@ -208,6 +214,20 @@ import { usePosState } from '~/composables/usePosState'
 
 const { sales, updateSale, processSaleReturn } = usePosState()
 const { showAlert } = useUiAlert()
+const { searchQuery } = useGlobalSearch()
+
+const filteredSales = computed(() => {
+  if (!searchQuery.value.trim()) return sales.value
+  const q = searchQuery.value.toLowerCase().trim()
+  return sales.value.filter(s => 
+    (s.reference_no && s.reference_no.toLowerCase().includes(q)) ||
+    (s.customer_name && s.customer_name.toLowerCase().includes(q)) ||
+    (s.customer_phone && s.customer_phone.includes(q)) ||
+    (s.created_by && s.created_by.toLowerCase().includes(q)) ||
+    (s.sale_status && s.sale_status.toLowerCase().includes(q)) ||
+    (s.payment_status && s.payment_status.toLowerCase().includes(q))
+  )
+})
 
 const showUpdateModal = ref(false)
 const editingSale = ref(null)
