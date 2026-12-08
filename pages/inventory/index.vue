@@ -2,45 +2,46 @@
   <div class="p-4 md:p-8 h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-900 dark:text-stone-100">
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8 pb-2 gap-4">
       <div>
-        <h1 class="text-2xl md:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight uppercase">{{ $t('inventory') }}</h1>
-        <p class="text-xs md:text-sm text-stone-500 dark:text-stone-400 mt-0.5">Manage Pidan silk, patterns, handwoven fabrics, and tailoring inventory</p>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight">{{ $t('nav.inventory') }}</h1>
+        <p class="text-xs md:text-sm text-stone-500 dark:text-stone-400 mt-0.5">{{ $t('subtitles.inventory') }}</p>
       </div>
       <div class="flex flex-col sm:flex-row w-full md:w-auto gap-2">
         <div class="flex relative gap-2 w-full sm:w-auto">
-          <input type="text" v-model="searchQuery" placeholder="Search product name, SKU or color..." class="w-full px-5 py-2.5 border border-stone-200/80 dark:border-stone-800 rounded-full focus:outline-none focus:ring-2 focus:ring-[#C5A059] bg-white dark:bg-[#1C181C] text-xs md:text-sm shadow-xs" />
-          <button @click="showFilter = !showFilter" class="w-10 h-10 bg-white dark:bg-[#1C181C] border border-stone-200/80 dark:border-stone-800 rounded-full flex items-center justify-center hover:bg-stone-100 dark:hover:bg-stone-800 transition btn-press cursor-pointer shadow-xs" title="Smart Filter">
+          <input type="text" v-model="searchQuery" :placeholder="$t('actions.search') + '...'" class="w-full px-5 py-2.5 border border-stone-200/80 dark:border-stone-800 rounded-full focus:outline-none focus:ring-2 focus:ring-[#C5A059] bg-white dark:bg-[#1C181C] text-xs md:text-sm shadow-xs" />
+          <button @click="showFilter = !showFilter" class="w-10 h-10 bg-white dark:bg-[#1C181C] border border-stone-200/80 dark:border-stone-800 rounded-full flex items-center justify-center hover:bg-stone-100 dark:hover:bg-stone-800 transition btn-press cursor-pointer shadow-xs" :title="$t('actions.filter')">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-stone-600 dark:text-stone-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
           </button>
           
           <!-- Smart Filter Dropdown -->
           <div v-if="showFilter" class="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-[#1C181C] rounded-2xl shadow-xl border border-stone-200/80 dark:border-stone-800 z-50 p-4 animate-fade-in">
-            <h3 class="text-sm font-bold border-b border-stone-100 dark:border-stone-800 pb-2 mb-3 text-[#C5A059]">Smart Filter</h3>
+            <h3 class="text-sm font-bold border-b border-stone-100 dark:border-stone-800 pb-2 mb-3 text-[#C5A059]">{{ $t('actions.filter') }}</h3>
             <div class="space-y-3 text-left">
               <div>
-                <label class="block text-xs font-bold text-stone-500 mb-1">Category</label>
-                <select v-model="filterCategory" class="w-full p-2 border border-stone-200 dark:border-stone-700 rounded-xl text-sm bg-white dark:bg-[#252026] focus:outline-none">
-                  <option value="">All Categories</option>
-                  <option v-for="cat in categoriesList" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-                </select>
+                <label class="block text-xs font-bold text-stone-500 mb-1">{{ $t('table.category') }}</label>
+                <AppSelect 
+                  v-model="filterCategory" 
+                  :options="categoryFilterOptions" 
+                  size="sm" 
+                />
               </div>
               <div>
-                <label class="block text-xs font-bold text-stone-500 mb-1">Stock Status</label>
-                <select v-model="filterStock" class="w-full p-2 border border-stone-200 dark:border-stone-700 rounded-xl text-sm bg-white dark:bg-[#252026] focus:outline-none">
-                  <option value="">All</option>
-                  <option value="low">Low Stock</option>
-                  <option value="out">Out of Stock</option>
-                </select>
+                <label class="block text-xs font-bold text-stone-500 mb-1">{{ $t('table.status') }}</label>
+                <AppSelect 
+                  v-model="filterStock" 
+                  :options="stockFilterOptions" 
+                  size="sm" 
+                />
               </div>
               <div>
-                <label class="block text-xs font-bold text-stone-500 mb-1">Product Type</label>
-                <select v-model="filterType" class="w-full p-2 border border-stone-200 dark:border-stone-700 rounded-xl text-sm bg-white dark:bg-[#252026] focus:outline-none">
-                  <option value="">All Types</option>
-                  <option value="0">Physical Product</option>
-                  <option value="1">Service</option>
-                </select>
+                <label class="block text-xs font-bold text-stone-500 mb-1">{{ $t('table.type') }}</label>
+                <AppSelect 
+                  v-model="filterType" 
+                  :options="typeFilterOptions" 
+                  size="sm" 
+                />
               </div>
               <div class="pt-2">
-                <button @click="showFilter = false" class="w-full bg-[#7A1A24] text-white py-2 rounded-xl text-xs font-bold hover:bg-[#94222E] transition btn-press">Apply Filters</button>
+                <button @click="showFilter = false" class="w-full bg-[#7A1A24] text-white py-2 rounded-xl text-xs font-bold hover:bg-[#94222E] transition btn-press cursor-pointer">{{ $t('actions.apply') }}</button>
               </div>
             </div>
           </div>
@@ -48,30 +49,25 @@
         
         <!-- Action Buttons -->
         <div class="flex flex-wrap gap-2">
-          <button @click="handleResetAll" class="px-3.5 py-2 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900/60 rounded-full hover:bg-rose-100 font-bold shadow-xs transition-all btn-press flex items-center justify-center gap-1.5 text-xs cursor-pointer" title="Clean and wipe all data to start fresh">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-            <span>Clean Data</span>
-          </button>
-
-          <button @click="handleExport" class="flex-1 sm:flex-none px-4 py-2 bg-white dark:bg-[#1C181C] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-stone-800 rounded-full hover:bg-stone-50 font-bold shadow-xs transition-all btn-press flex items-center justify-center gap-1.5 text-xs cursor-pointer" title="Export to Excel">
+          <button @click="handleExport" class="flex-1 sm:flex-none px-4 py-2 bg-white dark:bg-[#1C181C] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-stone-800 rounded-full hover:bg-stone-50 font-bold shadow-xs transition-all btn-press flex items-center justify-center gap-1.5 text-xs cursor-pointer" :title="$t('actions.export')">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-[#C5A059]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-            <span>Export</span>
+            <span>{{ $t('actions.export') }}</span>
           </button>
           
-          <label class="flex-1 sm:flex-none px-4 py-2 bg-white dark:bg-[#1C181C] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-stone-800 rounded-full hover:bg-stone-50 font-bold shadow-xs transition-all btn-press flex items-center justify-center gap-1.5 text-xs cursor-pointer" title="Import from Excel">
+          <label class="flex-1 sm:flex-none px-4 py-2 bg-white dark:bg-[#1C181C] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-stone-800 rounded-full hover:bg-stone-50 font-bold shadow-xs transition-all btn-press flex items-center justify-center gap-1.5 text-xs cursor-pointer" :title="$t('actions.import')">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-[#C5A059]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
-            <span>Import</span>
+            <span>{{ $t('actions.import') }}</span>
             <input type="file" class="hidden" accept=".xlsx, .xls, .csv" @change="handleImport" />
           </label>
 
           <button v-if="selectedProductsToPrint.length > 0" @click="showQrModal = true" class="flex-1 sm:flex-none px-4 py-2 bg-[#C5A059] hover:bg-[#B58739] text-stone-900 rounded-full font-bold shadow-md transition-all btn-press flex items-center justify-center gap-1.5 text-xs whitespace-nowrap cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-            <span>Print {{ selectedProductsToPrint.length }} Labels</span>
+            <span>{{ $t('actions.print_labels') }} ({{ selectedProductsToPrint.length }})</span>
           </button>
 
           <NuxtLink to="/inventory/add" class="flex-1 sm:flex-none bg-[#7A1A24] hover:bg-[#94222E] text-white px-5 py-2 rounded-full font-bold shadow-md hover:shadow-lg transition-all btn-press whitespace-nowrap text-xs text-center flex items-center justify-center gap-1.5 cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
-            <span>Add Product</span>
+            <span>{{ $t('actions.add') }}</span>
           </NuxtLink>
         </div>
       </div>
@@ -81,37 +77,37 @@
     <div class="bg-white dark:bg-[#1C181C] rounded-3xl shadow-xs border border-stone-200/70 dark:border-stone-800/80 flex-grow overflow-hidden flex flex-col">
       <div class="overflow-x-auto h-full">
         <table class="w-full text-left border-collapse whitespace-nowrap">
-          <thead class="bg-white dark:bg-[#1A1D26] text-gray-500 border-b-2 border-gray-100 dark:border-gray-800 sticky top-0 z-10">
+          <thead class="bg-stone-50/70 dark:bg-stone-900/40 text-stone-500 dark:text-stone-400 border-b border-stone-200/60 dark:border-stone-800/60 sticky top-0 z-10">
             <tr>
               <th class="p-4 w-10">
                 <input 
                   type="checkbox" 
                   @change="toggleAll" 
                   :checked="selectedProductsToPrint.length === filteredProducts.length && filteredProducts.length > 0" 
-                  class="w-4 h-4 rounded text-themeRed border-gray-300 focus:ring-themeRed" 
+                  class="w-4 h-4 rounded text-[#7A1A24] border-stone-300 focus:ring-[#7A1A24]" 
                   aria-label="Select all products"
                 />
               </th>
-              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-xs">Image</th>
-              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-xs">Product Name</th>
-              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-xs">Product Code (SKU)</th>
-              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-xs">Category</th>
-              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-xs">Color</th>
-              <th class="p-4 font-bold uppercase tracking-wider text-xs">Cost (In)</th>
-              <th class="p-4 font-bold uppercase tracking-wider text-xs">Price (Out)</th>
-              <th class="p-4 font-bold uppercase tracking-wider text-xs">Stock / Alert</th>
-              <th class="p-4 font-bold uppercase tracking-wider text-xs text-right">Actions</th>
+              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.image') }}</th>
+              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.product_name') }}</th>
+              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.code') }}</th>
+              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.category') }}</th>
+              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.color') }}</th>
+              <th class="p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.cost') }}</th>
+              <th class="p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.price') }}</th>
+              <th class="p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.stock') }}</th>
+              <th class="p-4 font-bold uppercase tracking-wider text-[11px] text-right">{{ $t('table.actions') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="filteredProducts.length === 0">
-              <td colspan="10" class="p-10 text-center text-gray-400">
+              <td colspan="10" class="p-10 text-center text-stone-400">
                 <div class="flex flex-col items-center justify-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-gray-400 mb-2 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-stone-400 mb-2 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                   </svg>
-                  <p class="font-bold text-sm text-gray-500">No products found in inventory</p>
-                  <p class="text-xs text-gray-400 mt-1">Click "+ Add Product" to add fabrics, threads, or custom services</p>
+                  <p class="font-bold text-sm text-stone-600 dark:text-stone-300">{{ $t('empty.no_products') }}</p>
+                  <p class="text-xs text-stone-400 mt-1">{{ $t('empty.no_products_sub') }}</p>
                 </div>
               </td>
             </tr>
@@ -155,39 +151,39 @@
                   <span class="text-xs font-semibold">{{ mockColors[product.color_id]?.name || product.colorName || 'Standard' }}</span>
                 </div>
               </td>
-              <td class="p-4 font-semibold text-gray-600 dark:text-gray-400">
-                ${{ (product.cost || 0).toFixed(2) }}<br/>
-                <span class="text-xs text-gray-400">Per {{ mockUnits[product.purchase_unit]?.name || product.unit }}</span>
+              <td class="p-3 md:p-4 font-medium text-stone-600 dark:text-stone-300">
+                <div class="font-mono tabular-nums text-xs font-semibold text-stone-700 dark:text-stone-300">${{ (product.cost || 0).toFixed(2) }}</div>
+                <div class="text-[11px] text-stone-400">Per {{ mockUnits[product.purchase_unit]?.name || product.unit }}</div>
               </td>
-              <td class="p-4 font-bold text-themeRed dark:text-red-400">
-                ${{ product.price.toFixed(2) }}<br/>
-                <span class="text-xs text-gray-400">Per {{ mockUnits[product.sale_unit]?.name || product.unit }}</span>
+              <td class="p-3 md:p-4">
+                <div class="font-mono tabular-nums text-sm font-extrabold text-[#7A1A24] dark:text-[#E6C98A]">${{ product.price.toFixed(2) }}</div>
+                <div class="text-[11px] text-stone-400">Per {{ mockUnits[product.sale_unit]?.name || product.unit }}</div>
               </td>
-              <td class="p-4">
+              <td class="p-3 md:p-4">
                 <div class="flex flex-col">
-                  <span :class="product.stock <= product.alert_quantity ? 'text-themeRed font-bold' : 'text-themeGold dark:text-gray-300 font-bold'">
+                  <span class="font-mono tabular-nums text-xs font-bold" :class="product.stock <= product.alert_quantity ? 'text-[#7A1A24] dark:text-rose-400' : 'text-stone-800 dark:text-stone-200'">
                     {{ product.stock }} {{ mockUnits[product.sale_unit]?.code || product.unit }}
                   </span>
-                  <span v-if="product.stock <= product.alert_quantity" class="text-xs text-themeRed animate-pulse">Alert: &le; {{ product.alert_quantity }}</span>
+                  <span v-if="product.stock <= product.alert_quantity" class="text-[10px] font-bold text-[#7A1A24] dark:text-rose-400 uppercase tracking-wider">Alert: &le; {{ product.alert_quantity }}</span>
                 </div>
               </td>
-              <td class="p-4 text-right">
+              <td class="p-3 md:p-4 text-right">
                 <div class="flex items-center justify-end gap-1.5">
-                  <button @click="openQrModal(product)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-500/20 border border-yellow-500/20 transition inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer" title="Print Barcode / QR Label">
+                  <button @click="openQrModal(product)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-[#C5A059]/10 text-[#8B6A25] dark:text-[#C5A059] hover:bg-[#C5A059]/20 border border-[#C5A059]/20 transition inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer" :title="$t('actions.print_labels')">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg>
-                    Label
+                    <span>{{ $t('actions.print') }}</span>
                   </button>
-                  <NuxtLink :to="'/inventory/detail?id=' + product.id" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 transition inline-flex items-center gap-1 uppercase tracking-wider" title="View Details">
+                  <NuxtLink :to="'/inventory/detail?id=' + product.id" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 border border-sky-500/20 transition inline-flex items-center gap-1 uppercase tracking-wider" :title="$t('actions.view')">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                    View
+                    <span>{{ $t('actions.view') }}</span>
                   </NuxtLink>
-                  <NuxtLink :to="'/inventory/edit?id=' + product.id" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 border border-amber-500/20 transition inline-flex items-center gap-1 uppercase tracking-wider" title="Edit Product">
+                  <NuxtLink :to="'/inventory/edit?id=' + product.id" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 transition inline-flex items-center gap-1 uppercase tracking-wider" :title="$t('actions.edit')">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                    Edit
+                    <span>{{ $t('actions.edit') }}</span>
                   </NuxtLink>
-                  <button @click="deleteProduct(product)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 border border-red-500/20 transition inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer" title="Delete Product">
+                  <button @click="deleteProduct(product)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 transition inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer" :title="$t('actions.delete')">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                    Delete
+                    <span>{{ $t('actions.delete') }}</span>
                   </button>
                 </div>
               </td>
@@ -199,56 +195,56 @@
 
     <!-- Print Label Modal (Supports Barcode, QR Code, or Both) -->
     <div v-if="showQrModal" class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div class="bg-white dark:bg-themeDark p-6 md:p-8 rounded-2xl shadow-2xl max-w-4xl w-full border border-gray-200 dark:border-gray-800 flex flex-col max-h-[90vh] animate-fade-in">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-3 border-b border-gray-200 dark:border-gray-800">
+      <div class="bg-white dark:bg-[#1A181C] p-6 md:p-8 rounded-3xl shadow-2xl max-w-4xl w-full border border-stone-200 dark:border-stone-800 flex flex-col max-h-[90vh] animate-fade-in">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-3 border-b border-stone-200 dark:border-stone-800">
           <div>
-            <h2 class="text-xl md:text-2xl font-bold text-gray-800 dark:text-gray-100">
+            <h2 class="text-xl md:text-2xl font-bold text-stone-900 dark:text-stone-100">
               Print Labels ({{ selectedProductsToPrint.length }})
             </h2>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Generate 1D Barcode, 2D QR Code, or Dual format stickers</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Generate 1D Barcode, 2D QR Code, or Dual format stickers</p>
           </div>
 
           <!-- Format Picker -->
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold text-gray-500">Format:</span>
-            <div class="inline-flex rounded-lg border border-gray-300 dark:border-gray-700 p-0.5 bg-gray-100 dark:bg-[#1A1D26] text-xs">
+            <span class="text-xs font-bold text-stone-500">Format:</span>
+            <div class="inline-flex rounded-full border border-stone-300 dark:border-stone-700 p-0.5 bg-stone-100 dark:bg-stone-800 text-xs">
               <button 
                 type="button" 
                 @click="labelFormat = 'barcode'" 
-                :class="labelFormat === 'barcode' ? 'bg-themeRed text-white font-bold' : 'text-gray-600 dark:text-gray-400'" 
-                class="px-2.5 py-1 rounded-md transition cursor-pointer"
+                :class="labelFormat === 'barcode' ? 'bg-[#7A1A24] text-white font-bold' : 'text-stone-600 dark:text-stone-400'" 
+                class="px-3 py-1 rounded-full transition cursor-pointer"
               >
                 1D Barcode
               </button>
               <button 
                 type="button" 
                 @click="labelFormat = 'qr'" 
-                :class="labelFormat === 'qr' ? 'bg-themeRed text-white font-bold' : 'text-gray-600 dark:text-gray-400'" 
-                class="px-2.5 py-1 rounded-md transition cursor-pointer"
+                :class="labelFormat === 'qr' ? 'bg-[#7A1A24] text-white font-bold' : 'text-stone-600 dark:text-stone-400'" 
+                class="px-3 py-1 rounded-full transition cursor-pointer"
               >
                 2D QR
               </button>
               <button 
                 type="button" 
                 @click="labelFormat = 'both'" 
-                :class="labelFormat === 'both' ? 'bg-themeRed text-white font-bold' : 'text-gray-600 dark:text-gray-400'" 
-                class="px-2.5 py-1 rounded-md transition cursor-pointer"
+                :class="labelFormat === 'both' ? 'bg-[#7A1A24] text-white font-bold' : 'text-stone-600 dark:text-stone-400'" 
+                class="px-3 py-1 rounded-full transition cursor-pointer"
               >
                 Both
               </button>
             </div>
-            <button @click="closeQrModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-white p-1 text-lg">✕</button>
+            <button @click="closeQrModal" class="text-stone-400 hover:text-stone-600 dark:hover:text-white p-1 text-lg">✕</button>
           </div>
         </div>
         
         <!-- Options Bar -->
-        <div class="flex items-center gap-4 mb-4 text-xs font-semibold text-gray-600 dark:text-gray-400">
+        <div class="flex items-center gap-4 mb-4 text-xs font-semibold text-stone-600 dark:text-stone-400">
           <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" v-model="includePrice" class="rounded text-themeRed" />
+            <input type="checkbox" v-model="includePrice" class="rounded text-[#7A1A24] focus:ring-[#7A1A24]" />
             <span>Include Price</span>
           </label>
           <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" v-model="includeCode" class="rounded text-themeRed" />
+            <input type="checkbox" v-model="includeCode" class="rounded text-[#7A1A24] focus:ring-[#7A1A24]" />
             <span>Include SKU Code</span>
           </label>
         </div>
@@ -302,10 +298,10 @@
         </div>
 
         <div class="flex justify-end gap-3 w-full">
-          <button @click="closeQrModal" class="px-5 py-2 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition font-bold text-sm">Cancel</button>
-          <button @click="printQr" class="px-6 py-2 bg-themeRed text-white rounded-lg hover:bg-red-800 transition font-bold shadow-md flex items-center justify-center gap-2 text-sm cursor-pointer">
+          <button @click="closeQrModal" class="px-5 py-2 border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800 transition font-bold text-xs cursor-pointer">Cancel</button>
+          <button @click="printQr" class="px-6 py-2 bg-[#7A1A24] text-white rounded-full hover:bg-[#94222E] transition font-bold shadow-md flex items-center justify-center gap-2 text-xs cursor-pointer btn-press">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-            Print {{ selectedProductsToPrint.length }} Labels
+            <span>Print {{ selectedProductsToPrint.length }} Labels</span>
           </button>
         </div>
       </div>
@@ -331,6 +327,23 @@ const searchQuery = ref('')
 const filterCategory = ref('')
 const filterStock = ref('')
 const filterType = ref('')
+
+const categoryFilterOptions = computed(() => [
+  { value: '', label: 'All Collections' },
+  ...categoriesList.value.map(c => ({ value: c.id, label: c.name }))
+])
+
+const stockFilterOptions = [
+  { value: '', label: 'All Stock Levels' },
+  { value: 'low', label: 'Low Stock' },
+  { value: 'out', label: 'Out of Stock' }
+]
+
+const typeFilterOptions = [
+  { value: '', label: 'All Types' },
+  { value: '0', label: 'Physical Product' },
+  { value: '1', label: 'Service' }
+]
 
 watch(globalSearch, (val) => {
   if (searchQuery.value !== val) {
@@ -423,19 +436,6 @@ const printQr = () => {
     printWindow.print();
     printWindow.close();
   }, 250);
-}
-
-const handleResetAll = async () => {
-  const { showConfirm, showAlert } = useUiAlert()
-  const result = await showConfirm(
-    "Are you sure you want to clean and wipe ALL storage data? This will clear all products, categories, colors, units, and sales to give you a 100% clean slate.",
-    "Clean All Data"
-  )
-  if (result.isConfirmed) {
-    clearAllData()
-    selectedProductsToPrint.value = []
-    showAlert("All data has been cleaned! Your workspace is now a completely clean slate.", "Clean Slate", "success")
-  }
 }
 
 const handleExport = () => {

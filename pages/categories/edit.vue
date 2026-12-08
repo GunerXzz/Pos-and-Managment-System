@@ -1,76 +1,42 @@
 <template>
-  <div class="p-4 md:p-8 h-full flex flex-col bg-themeWhite dark:bg-themeDark text-gray-900 dark:text-gray-100 overflow-y-auto">
-    <div class="flex items-center justify-between mb-6 md:mb-8 border-b-2 border-themeGold pb-4">
-      <div class="flex items-center gap-4">
-        <NuxtLink to="/categories" class="w-10 h-10 bg-gray-200 dark:bg-themeDark rounded-full flex items-center justify-center hover:bg-themeGold hover:text-white transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-        </NuxtLink>
-        <div>
-          <h1 class="text-3xl font-extrabold text-themeRed dark:text-red-500 uppercase tracking-widest">Edit Category</h1>
-          <p class="text-xs md:text-sm text-gray-500 mt-1">Modify category {{ categoryName }}</p>
-        </div>
-      </div>
+  <div class="p-4 md:p-8 min-h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-800 dark:text-stone-200">
+    <div v-if="categoryNotFound" class="my-auto">
+      <CommonEntityNotFound
+        title="Category Not Found"
+        message="The requested fabric or product category does not exist, may have been removed, or an invalid ID was provided."
+        backRoute="/categories"
+        backText="Return to Categories"
+      />
     </div>
 
-    <div class="bg-white dark:bg-themeDark rounded-xl shadow-xl border border-gray-200 dark:border-gray-800 p-6 md:p-8 max-w-3xl">
-      <form @submit.prevent="submitForm" class="space-y-6">
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label class="block text-sm font-bold mb-2">Category Name <span class="text-themeRed">*</span></label>
-            <input 
-              v-model="categoryName" 
-              type="text" 
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-themeGold dark:bg-themeDark" 
-              required 
-            />
-          </div>
-          <div>
-            <label class="block text-sm font-bold mb-2">Category Code <span class="text-themeRed">*</span></label>
-            <input 
-              v-model="categoryCode" 
-              type="text" 
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-themeGold dark:bg-themeDark uppercase" 
-              required 
-            />
-          </div>
-          <div>
-            <label class="block text-sm font-bold mb-2">Parent Category</label>
-            <select 
-              v-model="parentId" 
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-themeGold dark:bg-themeDark"
-            >
-              <option :value="null">None (Top Level)</option>
-              <option v-for="cat in availableParentCategories" :key="cat.id" :value="cat.id">
-                {{ cat.name }} ({{ cat.code }})
-              </option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-bold mb-2">Status <span class="text-themeRed">*</span></label>
-            <select 
-              v-model="status" 
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-themeGold dark:bg-themeDark" 
-              required
-            >
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-4 mt-8 pt-6 border-t border-gray-200 dark:border-gray-800">
-          <NuxtLink to="/categories" class="px-6 py-2 rounded-lg font-bold border border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition">
-            Cancel
+    <div v-else>
+      <div class="flex items-center justify-between mb-6 pb-4 border-b border-stone-200/80 dark:border-stone-800">
+        <div class="flex items-center gap-3">
+          <NuxtLink 
+            to="/categories" 
+            class="w-9 h-9 rounded-xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 flex items-center justify-center text-stone-600 dark:text-stone-300 hover:text-[#8B263E] hover:border-[#8B263E]/40 transition shadow-sm cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
           </NuxtLink>
-          <button type="submit" class="bg-themeRed hover:bg-red-800 text-white px-8 py-2 rounded-lg font-bold shadow-md transition cursor-pointer">
-            Save Changes
-          </button>
+          <div>
+            <h1 class="text-xl md:text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
+              {{ $t('actions.edit') }} {{ $t('nav.categories') }}
+            </h1>
+            <p class="text-xs md:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
+              Modify category {{ initialData.name }}
+            </p>
+          </div>
         </div>
+      </div>
 
-      </form>
+      <FormsCategoryForm 
+        :initial-data="initialData" 
+        :is-edit="true" 
+        :current-id="categoryId"
+        @submit="handleUpdate" 
+      />
     </div>
   </div>
 </template>
@@ -86,36 +52,40 @@ const { categories, updateCategory } = usePosState()
 const { showAlert } = useUiAlert()
 
 const categoryId = computed(() => Number(route.query.id))
-const categoryName = ref('')
-const categoryCode = ref('')
-const parentId = ref(null)
-const status = ref('Active')
+const categoryNotFound = ref(false)
 
-const availableParentCategories = computed(() => {
-  return categories.value.filter(c => !c.parent_id && c.id !== categoryId.value)
+const initialData = ref({
+  name: '',
+  code: '',
+  parent_id: null,
+  status: 'Active'
 })
 
 onMounted(() => {
+  if (!categoryId.value) {
+    categoryNotFound.value = true
+    return
+  }
   const found = categories.value.find(c => c.id === categoryId.value)
   if (found) {
-    categoryName.value = found.name
-    categoryCode.value = found.code
-    parentId.value = found.parent_id || null
-    status.value = found.status || 'Active'
+    initialData.value = {
+      name: found.name,
+      code: found.code,
+      parent_id: found.parent_id || null,
+      status: found.status || 'Active'
+    }
+  } else {
+    categoryNotFound.value = true
   }
 })
 
-const submitForm = () => {
-  if (!categoryName.value || !categoryCode.value) return
-
-  updateCategory(categoryId.value, {
-    name: categoryName.value.trim(),
-    code: categoryCode.value.trim().toUpperCase(),
-    parent_id: parentId.value ? Number(parentId.value) : null,
-    status: status.value
-  })
-
-  showAlert(`Category "${categoryName.value}" updated successfully!`, "Updated", "success")
-  router.push('/categories')
+const handleUpdate = (data) => {
+  const success = updateCategory(categoryId.value, data)
+  if (success) {
+    showAlert(`Category "${data.name}" updated successfully!`, "Updated", "success")
+    router.push('/categories')
+  } else {
+    showAlert("Could not update category. The record may no longer exist.", "Error", "error")
+  }
 }
 </script>

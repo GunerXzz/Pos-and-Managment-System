@@ -23,13 +23,14 @@
         ]"
       >
         <div class="flex items-center gap-3 overflow-hidden">
-          <!-- Stylized Pidan Khmer Silk Brand Emblem -->
+          <!-- Stylized Brand Emblem / Authentic Logo -->
           <div
             class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#7A1A24] to-[#C5A059] p-0.5 flex items-center justify-center shadow-[0_0_15px_rgba(197,160,89,0.3)] relative flex-shrink-0 group cursor-pointer"
-            :title="isCollapsed ? 'Pidan Khmer Silk POS' : ''"
+            :title="isCollapsed ? storeNameEn : ''"
           >
-            <div class="w-full h-full bg-[#230A0E] dark:bg-[#150E12] rounded-[14px] flex items-center justify-center">
-              <span class="text-xs font-black text-[#C5A059] tracking-wider uppercase font-sans">
+            <div class="w-full h-full bg-[#230A0E] dark:bg-[#150E12] rounded-[14px] flex items-center justify-center overflow-hidden">
+              <img v-if="storeLogo" :src="storeLogo" :alt="storeNameEn" class="max-w-full max-h-full object-contain p-0.5" />
+              <span v-else class="text-xs font-black text-[#C5A059] tracking-wider uppercase font-sans">
                 PK
               </span>
             </div>
@@ -37,10 +38,10 @@
 
           <div v-if="!isCollapsed" class="flex flex-col min-w-0 transition-opacity duration-200">
             <h1 class="text-sm font-extrabold text-white tracking-widest uppercase truncate leading-tight font-sans">
-              PIDAN KHMER
+              {{ storeNameEn }}
             </h1>
             <span class="text-[10px] text-[#C5A059] font-medium tracking-wide truncate mt-0.5">
-              ពិតានសូត្រខ្មែរ • Boutique POS
+              {{ storeNameKm }} • Boutique POS
             </span>
           </div>
         </div>
@@ -389,10 +390,12 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useStoreBranding } from '~/composables/useStoreBranding'
 
 const props = defineProps<{ isOpen: boolean }>()
 const emit = defineEmits<{ (e: 'update:isOpen', value: boolean): void }>()
 
+const { storeNameEn, storeNameKm, storeLogo } = useStoreBranding()
 const isCollapsed = ref(false)
 
 const closeSidebar = () => {

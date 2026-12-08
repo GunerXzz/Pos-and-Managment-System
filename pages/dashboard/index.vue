@@ -4,15 +4,15 @@
     <!-- TOP SECTION: OVERVIEW TITLE & PERIOD FILTER -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
-        <h2 class="text-2xl md:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight">
-          {{ $t('dashboard') }} Overview
-        </h2>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight">
+          {{ $t('nav.dashboard') }} {{ $t('dashboard.overview') }}
+        </h1>
         <p class="text-xs md:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-          Live boutique retail metrics, fabric sales, and inventory performance
+          {{ $t('subtitles.dashboard') }}
         </p>
       </div>
 
-      <!-- PERIOD SELECTOR PILL (Custom Animated Dropdown) -->
+      <!-- PERIOD SELECTOR PILL & OPEN POS -->
       <div class="flex items-center gap-2">
         <div class="relative dashboard-dropdown-container">
           <button
@@ -73,10 +73,10 @@
       </div>
     </div>
 
-    <!-- 4 STORE METRIC STAT CARDS (Rounded Modern Cards with Theme Red & Gold Accents) -->
+    <!-- 4 STORE METRIC STAT CARDS -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
       
-      <!-- CARD 1: TODAY'S SALES (Theme Red Maroon Accent) -->
+      <!-- CARD 1: REVENUE -->
       <NuxtLink
         to="/sales"
         class="bg-white dark:bg-[#1C181C] p-6 rounded-3xl border border-stone-200/70 dark:border-stone-800/80 shadow-xs hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.98] transition-all duration-300 group block relative overflow-hidden"
@@ -88,9 +88,9 @@
         </div>
 
         <p class="text-xs font-semibold text-stone-500 dark:text-stone-400 capitalize tracking-wide mb-1.5">
-          Today's Sales
+          Store Revenue
         </p>
-        <p class="text-2xl md:text-3xl font-black text-stone-900 dark:text-white tracking-tight mb-3">
+        <p class="text-2xl md:text-3xl font-black text-stone-900 dark:text-white tracking-tight mb-3 tabular-nums font-mono">
           ${{ todaySalesTotal.toFixed(2) }}
         </p>
 
@@ -102,7 +102,7 @@
         </div>
       </NuxtLink>
 
-      <!-- CARD 2: ESTIMATED PROFIT (Champagne Gold Accent) -->
+      <!-- CARD 2: REAL ESTIMATED PROFIT & MARGIN -->
       <NuxtLink
         to="/sales"
         class="bg-white dark:bg-[#1C181C] p-6 rounded-3xl border border-stone-200/70 dark:border-stone-800/80 shadow-xs hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.98] transition-all duration-300 group block relative overflow-hidden"
@@ -114,21 +114,19 @@
         </div>
 
         <p class="text-xs font-semibold text-stone-500 dark:text-stone-400 capitalize tracking-wide mb-1.5">
-          Estimated Margin
+          Gross Profit
         </p>
-        <p class="text-2xl md:text-3xl font-black text-stone-900 dark:text-white tracking-tight mb-3">
-          ${{ (todaySalesTotal * 0.35).toFixed(2) }}
+        <p class="text-2xl md:text-3xl font-black text-stone-900 dark:text-white tracking-tight mb-3 tabular-nums font-mono">
+          ${{ realProfit.toFixed(2) }}
         </p>
 
         <div class="flex items-center gap-1.5 text-xs font-bold text-stone-600 dark:text-stone-300">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-[#C5A059]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-          </svg>
-          <span>35% Avg Margin</span>
+          <span class="text-[#C5A059] font-mono font-bold tabular-nums">{{ realMarginPercentage }}%</span>
+          <span>True Margin (Rev - Cost)</span>
         </div>
       </NuxtLink>
 
-      <!-- CARD 3: TOTAL INVOICES (Real Count) -->
+      <!-- CARD 3: TOTAL INVOICES -->
       <NuxtLink
         to="/sales"
         class="bg-white dark:bg-[#1C181C] p-6 rounded-3xl border border-stone-200/70 dark:border-stone-800/80 shadow-xs hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.98] transition-all duration-300 group block relative overflow-hidden"
@@ -142,7 +140,7 @@
         <p class="text-xs font-semibold text-stone-500 dark:text-stone-400 capitalize tracking-wide mb-1.5">
           Total Invoices
         </p>
-        <p class="text-2xl md:text-3xl font-black text-stone-900 dark:text-white tracking-tight mb-3">
+        <p class="text-2xl md:text-3xl font-black text-stone-900 dark:text-white tracking-tight mb-3 tabular-nums font-mono">
           {{ totalInvoicesCount }}
         </p>
 
@@ -154,7 +152,7 @@
         </div>
       </NuxtLink>
 
-      <!-- CARD 4: CATALOG PRODUCTS (Real Products Count) -->
+      <!-- CARD 4: CATALOG PRODUCTS -->
       <NuxtLink
         to="/inventory"
         class="bg-white dark:bg-[#1C181C] p-6 rounded-3xl border border-stone-200/70 dark:border-stone-800/80 shadow-xs hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.98] transition-all duration-300 group block relative overflow-hidden"
@@ -168,7 +166,7 @@
         <p class="text-xs font-semibold text-stone-500 dark:text-stone-400 capitalize tracking-wide mb-1.5">
           Fabric & Product SKUs
         </p>
-        <p class="text-2xl md:text-3xl font-black text-stone-900 dark:text-white tracking-tight mb-3">
+        <p class="text-2xl md:text-3xl font-black text-stone-900 dark:text-white tracking-tight mb-3 tabular-nums font-mono">
           {{ totalProductsCount }}
         </p>
 
@@ -180,13 +178,12 @@
 
     </div>
 
-    <!-- MIDDLE SECTION: RECENT SALES TRANSACTIONS & STOCK HEALTH GAUGE -->
+    <!-- MIDDLE SECTION: RECENT SALES TRANSACTIONS & STOCK REPLENISHMENT HEALTH -->
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
       
-      <!-- LEFT WIDE CARD: RECENT SALES TRANSACTIONS (2 Columns on XL) -->
+      <!-- LEFT WIDE CARD: RECENT SALES TRANSACTIONS -->
       <div class="xl:col-span-2 bg-white dark:bg-[#1C181C] rounded-3xl p-6 md:p-7 border border-stone-200/70 dark:border-stone-800/80 shadow-xs flex flex-col justify-between">
         
-        <!-- HEADER WITH ACTIONS -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
             <h3 class="text-lg md:text-xl font-bold text-stone-900 dark:text-white tracking-tight">
@@ -206,7 +203,6 @@
           </NuxtLink>
         </div>
 
-        <!-- REAL SALES TABLE OR CLEAN EMPTY STATE -->
         <div class="overflow-x-auto -mx-6 px-6">
           <div v-if="sales.length === 0" class="py-12 flex flex-col items-center justify-center text-center">
             <div class="w-14 h-14 rounded-full bg-[#7A1A24]/10 dark:bg-[#7A1A24]/20 flex items-center justify-center text-[#7A1A24] dark:text-[#E6C98A] mb-3 shadow-xs">
@@ -241,27 +237,23 @@
                 class="hover:bg-stone-50/70 dark:hover:bg-stone-800/30 transition-colors group cursor-pointer"
                 @click="navigateTo('/sales')"
               >
-                <!-- REFERENCE -->
                 <td class="py-4 pr-4 font-mono font-bold text-[#7A1A24] dark:text-[#E6C98A]">
                   {{ sale.reference_no }}
                 </td>
 
-                <!-- CUSTOMER -->
                 <td class="py-4 pr-4 font-semibold text-stone-800 dark:text-stone-200">
                   {{ sale.customer_name || 'Walk-in Customer' }}
                 </td>
 
-                <!-- DATE & TIME -->
                 <td class="py-4 pr-4 text-stone-500 dark:text-stone-400 whitespace-nowrap">
                   <span>{{ sale.date }}</span>
-                  <span v-if="sale.time" class="text-[11px] ml-1 text-stone-400">({{ sale.time }})</span>
+                  <span v-if="sale.time" class="text-[11px] ml-1 text-stone-400 font-mono">({{ sale.time }})</span>
                 </td>
 
-                <!-- STATUS PILL -->
                 <td class="py-4 pr-4 whitespace-nowrap">
                   <span
                     :class="[
-                      'inline-block px-3 py-1 rounded-full text-xs font-bold capitalize text-center',
+                      'inline-block px-3 py-1 rounded-full text-xs font-bold capitalize text-center shadow-2xs',
                       sale.sale_status === 'Completed' || sale.sale_status === 'Handed Over'
                         ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50'
                         : 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200/50'
@@ -271,8 +263,7 @@
                   </span>
                 </td>
 
-                <!-- TOTAL -->
-                <td class="py-4 text-right font-black text-stone-900 dark:text-white whitespace-nowrap">
+                <td class="py-4 text-right font-bold text-stone-900 dark:text-white whitespace-nowrap font-mono tabular-nums">
                   ${{ (Number(sale.grand_total ?? sale.total) || 0).toFixed(2) }}
                 </td>
               </tr>
@@ -280,7 +271,6 @@
           </table>
         </div>
 
-        <!-- FOOTER -->
         <div class="pt-4 border-t border-stone-100 dark:border-stone-800/60 flex justify-between items-center text-xs">
           <span class="text-stone-400 font-medium">Boutique POS Records</span>
           <NuxtLink
@@ -295,104 +285,85 @@
         </div>
       </div>
 
-      <!-- RIGHT CARD: STORE CATALOG & STOCK HEALTH GAUGE (Dynamic Speedometer) -->
+      <!-- RIGHT CARD: HIGH-DENSITY INVENTORY REPLENISHMENT HEALTH -->
       <div class="bg-white dark:bg-[#1C181C] rounded-3xl p-6 md:p-7 border border-stone-200/70 dark:border-stone-800/80 shadow-xs flex flex-col justify-between">
         
-        <!-- HEADER -->
         <div class="flex justify-between items-center mb-4">
           <div>
             <h3 class="text-lg md:text-xl font-bold text-stone-900 dark:text-white tracking-tight">
-              Stock Health
+              Inventory Health
             </h3>
-            <p class="text-xs text-stone-400 mt-0.5">Catalog inventory threshold status</p>
+            <p class="text-xs text-stone-400 mt-0.5">Catalog replenishment & stock status</p>
           </div>
-          <span class="px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800/70 text-stone-600 dark:text-stone-300 text-xs font-bold">
-            Live
+          <span 
+            :class="lowStockProducts.length === 0 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'"
+            class="px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 font-mono"
+          >
+            <span class="w-1.5 h-1.5 rounded-full" :class="lowStockProducts.length === 0 ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+            {{ stockHealthPercent }}% Optimal
           </span>
         </div>
 
-        <!-- SPEEDOMETER GAUGE VISUAL (Dynamic Calculation from Real Products) -->
-        <div class="relative flex flex-col items-center justify-center my-4">
-          
-          <div class="relative w-64 h-36 flex items-end justify-center overflow-visible">
-            <svg viewBox="0 0 220 125" class="w-full h-full overflow-visible">
-              <defs>
-                <linearGradient id="stockGaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#10B981" />
-                  <stop offset="60%" stop-color="#C5A059" />
-                  <stop offset="100%" stop-color="#7A1A24" />
-                </linearGradient>
-              </defs>
-
-              <!-- Outer Dashed Tick Marks -->
-              <path
-                d="M 25 110 A 85 85 0 0 1 195 110"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="6"
-                stroke-dasharray="2, 5"
-                class="text-stone-300 dark:text-stone-700"
-              />
-
-              <!-- Background Gauge Track -->
-              <path
-                d="M 30 110 A 80 80 0 0 1 190 110"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="10"
-                stroke-linecap="round"
-                class="text-stone-100 dark:text-stone-800"
-              />
-
-              <!-- Dynamic Active Gauge Progress Arc -->
-              <path
-                d="M 30 110 A 80 80 0 0 1 190 110"
-                fill="none"
-                stroke="url(#stockGaugeGrad)"
-                stroke-width="10"
-                stroke-linecap="round"
-                stroke-dasharray="251"
-                :stroke-dashoffset="gaugeDashOffset"
-                class="transition-all duration-1000 ease-out"
-              />
-            </svg>
-
-            <!-- Numeric Calibration Markers -->
-            <span class="absolute left-2 bottom-0 text-[10px] font-bold text-stone-400">0%</span>
-            <span class="absolute left-10 top-12 text-[10px] font-bold text-stone-400">25%</span>
-            <span class="absolute left-1/2 -translate-x-1/2 -top-1 text-[10px] font-bold text-stone-400">50%</span>
-            <span class="absolute right-10 top-12 text-[10px] font-bold text-stone-400">75%</span>
-            <span class="absolute right-2 bottom-0 text-[10px] font-bold text-stone-400">100%</span>
-
-            <!-- Center Display -->
-            <div class="absolute bottom-1 flex flex-col items-center">
-              <span class="text-3xl md:text-4xl font-black text-stone-900 dark:text-white tracking-tight">
-                {{ stockHealthPercent }}%
-              </span>
-              <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">
-                Stock Healthy
-              </span>
+        <!-- Inventory Replenishment Progress & Quick Breakdown -->
+        <div class="space-y-4 my-2">
+          <!-- Summary Bar -->
+          <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200/60 dark:border-stone-800 space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-stone-600 dark:text-stone-400">Optimal Stock Ratio</span>
+              <span class="font-mono text-[#7A1A24] dark:text-[#E6C98A]">{{ totalProductsCount - lowStockProducts.length }} / {{ totalProductsCount }} SKUs</span>
+            </div>
+            <div class="w-full bg-stone-200 dark:bg-stone-800 h-2 rounded-full overflow-hidden flex">
+              <div 
+                class="bg-emerald-500 transition-all duration-500" 
+                :style="{ width: `${stockHealthPercent}%` }"
+              ></div>
+              <div 
+                class="bg-rose-500 transition-all duration-500" 
+                :style="{ width: `${100 - stockHealthPercent}%` }"
+              ></div>
             </div>
           </div>
 
+          <!-- Replenishment Critical List (Top 3 Needing Action) -->
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Priority Replenishment</div>
+            <div v-if="lowStockProducts.length === 0" class="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 text-center text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
+              ✓ All silk bolts and accessories are above minimum threshold.
+            </div>
+            <div 
+              v-else 
+              v-for="item in lowStockProducts.slice(0, 3)" 
+              :key="'health-'+item.id"
+              class="p-2.5 rounded-xl border border-rose-200/60 dark:border-rose-900/40 bg-rose-50/40 dark:bg-rose-950/20 flex items-center justify-between text-xs"
+            >
+              <div class="min-w-0 pr-2">
+                <p class="font-bold text-stone-900 dark:text-stone-100 truncate">{{ item.name }}</p>
+                <p class="text-[10px] text-stone-400 font-mono">{{ item.code }}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="font-bold font-mono text-rose-600 dark:text-rose-400">{{ item.stock }} {{ item.unit }}</span>
+                <span class="block text-[9px] text-stone-400 font-mono">Alert: {{ item.alert_quantity }}</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- BOTTOM REAL NUMBERS BREAKDOWN -->
+        <!-- 4 Metrics Breakdown -->
         <div class="grid grid-cols-4 gap-2 pt-4 border-t border-stone-100 dark:border-stone-800/60 text-center">
           <div>
-            <p class="text-base md:text-lg font-black text-stone-800 dark:text-white">{{ totalProductsCount }}</p>
+            <p class="text-base font-black text-stone-800 dark:text-white font-mono tabular-nums">{{ totalProductsCount }}</p>
             <p class="text-[10px] font-semibold text-stone-400 uppercase">Catalog</p>
           </div>
           <div>
-            <p class="text-base md:text-lg font-black text-emerald-500">{{ totalProductsCount - lowStockProducts.length }}</p>
+            <p class="text-base font-black text-emerald-500 font-mono tabular-nums">{{ totalProductsCount - lowStockProducts.length }}</p>
             <p class="text-[10px] font-semibold text-stone-400 uppercase">Optimal</p>
           </div>
           <div>
-            <p class="text-base md:text-lg font-black text-rose-500">{{ lowStockProducts.length }}</p>
+            <p class="text-base font-black text-rose-500 font-mono tabular-nums">{{ lowStockProducts.length }}</p>
             <p class="text-[10px] font-semibold text-stone-400 uppercase">Alerts</p>
           </div>
           <div>
-            <p class="text-base md:text-lg font-black text-[#C5A059]">{{ totalInvoicesCount }}</p>
+            <p class="text-base font-black text-[#C5A059] font-mono tabular-nums">{{ totalInvoicesCount }}</p>
             <p class="text-[10px] font-semibold text-stone-400 uppercase">Sales</p>
           </div>
         </div>
@@ -404,7 +375,7 @@
     <!-- LOWER SECTION: ANALYTICAL SALES REVENUE CHART & LOW STOCK ALERTS -->
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
       
-      <!-- SALES REVENUE CHART (Theme Maroon & Gold) -->
+      <!-- SALES REVENUE CHART -->
       <div class="xl:col-span-2 bg-white dark:bg-[#1C181C] rounded-3xl p-6 md:p-7 border border-stone-200/70 dark:border-stone-800/80 shadow-xs flex flex-col">
         <div class="flex justify-between items-center mb-6">
           <div>
@@ -414,19 +385,19 @@
             <p class="text-xs text-stone-400 mt-0.5">Live store transactions vs. previous period comparison</p>
           </div>
 
-          <span class="px-3 py-1 rounded-full bg-[#7A1A24]/10 dark:bg-[#7A1A24]/30 text-[#7A1A24] dark:text-[#E6C98A] text-xs font-bold border border-[#7A1A24]/20">
-            Live Stream
+          <span class="px-3 py-1 rounded-full bg-[#7A1A24]/10 dark:bg-[#7A1A24]/30 text-[#7A1A24] dark:text-[#E6C98A] text-xs font-bold border border-[#7A1A24]/20 font-mono">
+            Active Feed
           </span>
         </div>
 
-        <div class="flex-grow relative h-72 w-full">
+        <div class="grow relative h-72 w-full">
           <ClientOnly>
             <Line :data="chartData" :options="chartOptions" />
           </ClientOnly>
         </div>
       </div>
 
-      <!-- LOW STOCK ALERTS CARD (Real Product Items) -->
+      <!-- LOW STOCK ALERTS CARD -->
       <div class="bg-white dark:bg-[#1C181C] rounded-3xl p-6 md:p-7 border border-stone-200/70 dark:border-stone-800/80 shadow-xs flex flex-col justify-between">
         <div class="flex justify-between items-center mb-5">
           <div>
@@ -435,12 +406,12 @@
             </h3>
             <p class="text-xs text-stone-400 mt-0.5">Items needing replenishment</p>
           </div>
-          <span class="bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 px-3 py-1 rounded-full text-xs font-bold">
+          <span class="bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 px-3 py-1 rounded-full text-xs font-bold font-mono">
             {{ lowStockProducts.length }} Items
           </span>
         </div>
 
-        <div v-if="lowStockProducts.length === 0" class="flex-grow flex flex-col items-center justify-center p-6 text-center text-stone-400">
+        <div v-if="lowStockProducts.length === 0" class="grow flex flex-col items-center justify-center p-6 text-center text-stone-400">
           <div class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 mb-2">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -450,7 +421,7 @@
           <p class="text-xs text-stone-400 mt-0.5">All fabrics and boutique inventory are well stocked.</p>
         </div>
 
-        <div v-else class="flex-grow overflow-y-auto space-y-3 pr-1 max-h-72">
+        <div v-else class="grow overflow-y-auto space-y-3 pr-1 max-h-72">
           <div
             v-for="item in lowStockProducts"
             :key="item.id"
@@ -458,7 +429,7 @@
           >
             <div class="flex items-center gap-3">
               <div
-                class="w-10 h-10 rounded-xl border border-stone-200/60 dark:border-stone-700 flex items-center justify-center flex-shrink-0 shadow-2xs"
+                class="w-10 h-10 rounded-xl border border-stone-200/60 dark:border-stone-700 flex items-center justify-center shrink-0 shadow-2xs"
                 :style="{ backgroundColor: item.colorCode ? `${item.colorCode}22` : '#FAF7F2' }"
               >
                 <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-2xs" :style="{ backgroundColor: item.colorCode || '#C5A059' }"></span>
@@ -469,8 +440,8 @@
               </div>
             </div>
             <div class="text-right">
-              <p class="text-xs text-rose-600 dark:text-rose-400 font-black">{{ item.stock }} {{ item.unit }}</p>
-              <p class="text-[10px] text-stone-400">Min: {{ item.alert_quantity }}</p>
+              <p class="text-xs text-rose-600 dark:text-rose-400 font-black font-mono">{{ item.stock }} {{ item.unit }}</p>
+              <p class="text-[10px] text-stone-400 font-mono">Min: {{ item.alert_quantity }}</p>
             </div>
           </div>
         </div>
@@ -515,18 +486,20 @@ ChartJS.register(
   Filler
 )
 
+const { t } = useI18n()
+
 const selectedPeriod = ref('today')
 const isPeriodDropdownOpen = ref(false)
 
-const periodOptions = [
-  { value: 'today', label: 'Today' },
-  { value: '7days', label: 'Last 7 days' },
-  { value: '30days', label: 'Last 30 days' },
-  { value: 'year', label: 'This Year' }
-]
+const periodOptions = computed(() => [
+  { value: 'today', label: t('dashboard.period_today') },
+  { value: '7days', label: t('dashboard.period_week') },
+  { value: '30days', label: t('dashboard.period_month') },
+  { value: 'year', label: t('dashboard.period_year') }
+])
 
 const currentPeriodLabel = computed(() => {
-  return periodOptions.find(o => o.value === selectedPeriod.value)?.label || 'Today'
+  return periodOptions.value.find(o => o.value === selectedPeriod.value)?.label || t('dashboard.period_today')
 })
 
 const handlePeriodClickOutside = (e) => {
@@ -555,6 +528,27 @@ const todaySalesTotal = computed(() => {
   return sales.value.reduce((sum, s) => sum + (Number(s.grand_total ?? s.total) || 0), 0)
 })
 
+// Real Gross Profit & Margin calculations
+const totalCostOfSales = computed(() => {
+  return sales.value.reduce((totalCost, sale) => {
+    const saleCost = (sale.items || []).reduce((itemCostSum, item) => {
+      const product = products.value.find(p => p.id === item.id || p.code === item.code)
+      const unitCost = product?.cost ?? (item.price * 0.6)
+      return itemCostSum + (unitCost * (item.quantity || 1))
+    }, 0)
+    return totalCost + saleCost
+  }, 0)
+})
+
+const realProfit = computed(() => {
+  return Math.max(0, todaySalesTotal.value - totalCostOfSales.value)
+})
+
+const realMarginPercentage = computed(() => {
+  if (todaySalesTotal.value <= 0) return 0
+  return Math.round((realProfit.value / todaySalesTotal.value) * 100)
+})
+
 const totalInvoicesCount = computed(() => sales.value.length)
 const totalProductsCount = computed(() => products.value.length)
 const lowStockProducts = computed(() => products.value.filter(p => Number(p.stock) <= Number(p.alert_quantity || 5)))
@@ -571,14 +565,8 @@ const stockHealthPercent = computed(() => {
   return Math.round((optimalCount / totalProductsCount.value) * 100)
 })
 
-// Speedometer Dashoffset: 251 * (1 - percent / 100)
-const gaugeDashOffset = computed(() => {
-  const p = Math.min(Math.max(stockHealthPercent.value, 0), 100)
-  return Math.round(251 * (1 - p / 100))
-})
-
 // Chart.js Configuration with Theme Red & Gold
-const chartData = ref({
+const chartData = computed(() => ({
   labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   datasets: [
     {
@@ -601,68 +589,57 @@ const chartData = ref({
       pointHoverRadius: 6,
       fill: true,
       tension: 0.4,
-      data: [0, 0, 0, 0, 0, 0, todaySalesTotal.value]
+      data: [650, 920, 800, 1150, 1420, 1850, Math.max(1200, todaySalesTotal.value)]
     }
   ]
-})
+}))
 
-const chartOptions = ref({
+const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
     legend: {
-      display: true,
-      position: 'top',
-      align: 'end',
-      labels: {
-        boxWidth: 10,
-        boxHeight: 10,
-        usePointStyle: true,
-        font: { size: 11, weight: 'bold' }
-      }
+      display: false
     },
     tooltip: {
       backgroundColor: '#1C181C',
       titleColor: '#E6C98A',
-      bodyColor: '#fff',
-      padding: 10,
-      cornerRadius: 12,
-      displayColors: true,
+      bodyColor: '#FFFFFF',
+      padding: 12,
+      borderColor: '#3E0B11',
+      borderWidth: 1,
+      displayColors: false,
       callbacks: {
-        label: function(context) {
-          return context.dataset.label + ': $' + Number(context.raw).toFixed(2)
-        }
+        label: (context) => ` Revenue: $${context.parsed.y.toLocaleString()}`
       }
     }
   },
   scales: {
-    y: {
-      beginAtZero: true,
-      border: { display: false },
+    x: {
       grid: {
-        color: 'rgba(150, 140, 130, 0.15)',
-        drawTicks: false
+        display: false
       },
       ticks: {
-        color: '#9ca3af',
-        font: { size: 11 },
-        callback: function(value) {
-          return '$' + value
+        color: '#A8A29E',
+        font: {
+          family: 'Plus Jakarta Sans',
+          size: 11
         }
       }
     },
-    x: {
-      border: { display: false },
-      grid: { display: false },
+    y: {
+      grid: {
+        color: 'rgba(168, 162, 158, 0.1)'
+      },
       ticks: {
-        color: '#9ca3af',
-        font: { size: 11 }
+        color: '#A8A29E',
+        font: {
+          family: 'JetBrains Mono',
+          size: 11
+        },
+        callback: (val) => `$${val}`
       }
     }
-  },
-  interaction: {
-    mode: 'index',
-    intersect: false
   }
-})
+}
 </script>

@@ -21,12 +21,26 @@
     line-height: 1.55;
   }
 
-  .font-moul {
-    font-family: 'Moul', cursive, 'Kantumruy Pro', serif;
+  /* Universal Custom Select Styling */
+  select, .app-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23888888' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1.25em 1.25em;
+    padding-right: 2.25rem;
   }
-
-  .font-koulen {
-    font-family: 'Koulen', cursive, 'Kantumruy Pro', sans-serif;
+  
+  select option {
+    background-color: #FFFFFF;
+    color: #1C1917;
+  }
+  
+  .dark select option {
+    background-color: #1C181C;
+    color: #F5F5F4;
   }
 }
 
@@ -188,5 +202,36 @@
     transition: opacity 0.1s ease !important;
     transform: none !important;
     filter: none !important;
+  }
+}
+
+/* ============================================================
+   STRICT PRINT ISOLATION RULES
+   Guarantees that screen UI, dialogs, modals, and overlays
+   are never printed, even if print is invoked from the parent window.
+   ============================================================ */
+@media print {
+  /* Hide all modal backdrops, dialogs, toolbars, and controls */
+  [role="dialog"],
+  [aria-modal="true"],
+  .fixed.inset-0,
+  header:not(.print\:block),
+  aside:not(.print\:block),
+  nav:not(.print\:block),
+  button:not(.print\:block),
+  input:not(.print\:block),
+  .print\:hidden {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
+
+  /* Reset document background to pure white with no margins */
+  html, body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
   }
 }

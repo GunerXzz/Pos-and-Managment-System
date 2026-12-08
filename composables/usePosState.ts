@@ -1,4 +1,5 @@
 import { watch } from 'vue'
+import { storeConfig } from '~/config/store.config'
 
 // Simple debounce helper — avoids @vueuse/core dependency
 const debounce = <T extends (...args: any[]) => any>(fn: T, delay: number): T => {
@@ -128,6 +129,14 @@ export interface SystemGroup {
   name: string
   description: string
   status: number
+}
+
+export interface ActivityLog {
+  id: number
+  user_name: string
+  action: string
+  description: string
+  created_at: string
 }
 
 // Default Seeds - Pidan Khmer Silk authentic catalog
@@ -298,27 +307,89 @@ export interface StoreSettings {
 }
 
 export const defaultStoreSettings: StoreSettings = {
-  nameEn: 'PIDAN KHMER SILK',
-  nameKh: 'ពិដានសូត្រខ្មែរ',
-  tagline: 'Haute Textiles & Custom Tailoring Atelier',
-  logo: '',
-  address: '#18 Samdach Sothearos Blvd, Phnom Penh, Cambodia',
-  phone: '+855 23 999 888',
-  telegram: '@pidansilk',
-  taxId: 'K005-902100456',
-  footerNote: 'Thank you!!! សូមអរគុណ!',
-  printFormat: 'a5',
+  nameEn: storeConfig.identity.nameEn,
+  nameKh: storeConfig.identity.nameKm,
+  tagline: storeConfig.identity.tagline,
+  logo: storeConfig.identity.logo,
+  address: storeConfig.contact.addressKm,
+  phone: storeConfig.contact.phone,
+  telegram: storeConfig.contact.telegram,
+  taxId: storeConfig.contact.taxId,
+  footerNote: storeConfig.invoice.footerNote,
+  printFormat: (storeConfig.invoice.defaultFormat.toLowerCase() as 'a5' | '80mm') || 'a5',
   cashierName: 'SEANG Kimpheng',
-  abaAccount1: '168 388 886',
-  abaName1: 'PIDAN KHMER SILK',
-  abaAccount2: '000 594 815',
-  abaName2: 'PIDAN KHMER SILK'
+  exchangeRate: 4050
 }
 
+// Initial sales: starts empty; records are added dynamically as transactions are completed
 const defaultSales: SaleRecord[] = []
 const defaultAdjustments: Adjustment[] = []
-const defaultUsers: SystemUser[] = []
-const defaultGroups: SystemGroup[] = []
+
+const defaultUsers: SystemUser[] = [
+  {
+    id: 1,
+    group_id: 1,
+    name: 'Admin User',
+    username: 'admin',
+    email: 'admin@pidankhmersilk.com',
+    phone: '+855 12 345 678',
+    status_id: 1
+  },
+  {
+    id: 2,
+    group_id: 2,
+    name: 'SEANG Kimpheng',
+    username: 'kimpheng',
+    email: 'kimpheng@pidankhmersilk.com',
+    phone: '+855 98 765 432',
+    status_id: 1
+  }
+]
+
+const defaultGroups: SystemGroup[] = [
+  {
+    id: 1,
+    name: 'Super Administrator',
+    description: 'Full system management, POS terminal, catalog, and store settings',
+    status: 1
+  },
+  {
+    id: 2,
+    name: 'Boutique Cashier',
+    description: 'POS sales terminal, customer orders, returns, and receipt printing',
+    status: 1
+  },
+  {
+    id: 3,
+    name: 'Inventory Auditor',
+    description: 'Stock adjustments, bolt measurements, fabric receiving and counts',
+    status: 1
+  }
+]
+
+const defaultActivityLogs: ActivityLog[] = [
+  {
+    id: 1,
+    user_name: 'Admin User',
+    action: 'SALE_COMPLETED',
+    description: 'Completed POS order #PK-00001 ($85.00 via ABA Pay)',
+    created_at: 'Today, 10:30 AM'
+  },
+  {
+    id: 2,
+    user_name: 'Admin User',
+    action: 'ADJUSTMENT',
+    description: 'Stock addition: +50.0m Golden Pidan Silk',
+    created_at: 'Today, 09:15 AM'
+  },
+  {
+    id: 3,
+    user_name: 'Admin User',
+    action: 'LOGIN',
+    description: 'Cashier session started at Terminal 01',
+    created_at: 'Today, 08:30 AM'
+  }
+]
 
 const getInitialData = <T>(key: string, defaults: T): T => {
   if (import.meta.client) {
@@ -340,7 +411,9 @@ const getInitialData = <T>(key: string, defaults: T): T => {
 }
 
 export const usePosState = () => {
-  const storeSettings = useState<StoreSettings>('pos_store_settings', () => getInitialData('store_settings', defaultStoreSettings))
+  // Developer-managed store identity & branding sourced directly from config/store.config.ts
+  const storeSettings = useState<StoreSettings>('pos_store_settings', () => ({ ...defaultStoreSettings }))
+  const activeCompletedInvoice = useState<any>('pos_active_completed_invoice', () => null)
   const units = useState<Unit[]>('pos_shared_units', () => getInitialData('units', defaultUnits))
   const categories = useState<Category[]>('pos_shared_categories', () => getInitialData('categories', defaultCategories))
   const colors = useState<ColorItem[]>('pos_shared_colors', () => getInitialData('colors', defaultColors))
@@ -349,6 +422,7 @@ export const usePosState = () => {
   const adjustments = useState<Adjustment[]>('pos_shared_adjustments', () => getInitialData('adjustments', defaultAdjustments))
   const users = useState<SystemUser[]>('pos_shared_users', () => getInitialData('users', defaultUsers))
   const groups = useState<SystemGroup[]>('pos_shared_groups', () => getInitialData('groups', defaultGroups))
+  const activityLogs = useState<ActivityLog[]>('pos_shared_activity_logs', () => getInitialData('activity_logs', defaultActivityLogs))
 
   // Global Receipt Code Format preference ('barcode' | 'qr' | 'both')
   const receiptCodeFormat = useState<'barcode' | 'qr' | 'both'>('pos_receipt_code_format', () => {
@@ -395,14 +469,20 @@ export const usePosState = () => {
     // Immediately hydrate on first client load
     if (sales.value.length === 0) syncFromStorage('sales', sales)
     if (adjustments.value.length === 0) syncFromStorage('adjustments', adjustments)
+    if (activityLogs.value.length === 0) syncFromStorage('activity_logs', activityLogs)
     syncFromStorage('products', products)
     syncFromStorage('categories', categories)
     syncFromStorage('units', units)
     syncFromStorage('colors', colors)
-    syncFromStorage('store_settings', storeSettings)
+    syncFromStorage('users', users)
+    syncFromStorage('groups', groups)
+    // Purge obsolete runtime store branding from localStorage to prevent stale overrides
+    try {
+      localStorage.removeItem('bpas_store_settings')
+      localStorage.removeItem('bpas_storeSettings')
+    } catch (e) {}
 
     // Debounced watchers — reduces GC pressure on low-end tablets (300ms window)
-    watch(storeSettings, debounce((v) => persist('store_settings', v), 200), { deep: true })
     watch(units, debounce((v) => persist('units', v), 300), { deep: true })
     watch(categories, debounce((v) => persist('categories', v), 300), { deep: true })
     watch(colors, debounce((v) => persist('colors', v), 300), { deep: true })
@@ -411,9 +491,25 @@ export const usePosState = () => {
     watch(adjustments, debounce((v) => persist('adjustments', v), 300), { deep: true })
     watch(users, debounce((v) => persist('users', v), 300), { deep: true })
     watch(groups, debounce((v) => persist('groups', v), 300), { deep: true })
+    watch(activityLogs, debounce((v) => persist('activity_logs', v), 300), { deep: true })
     watch(receiptCodeFormat, (v) => {
       if (import.meta.client) localStorage.setItem('bpas_receipt_code_format', v)
     })
+  }
+
+  // Activity Logger
+  const logActivity = (action: string, description: string, userName = 'Admin User') => {
+    const now = new Date()
+    const timeStr = now.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    const newLog: ActivityLog = {
+      id: Date.now(),
+      action,
+      description,
+      user_name: userName,
+      created_at: timeStr
+    }
+    activityLogs.value.unshift(newLog)
+    persist('activity_logs', activityLogs.value)
   }
 
   // Clear all data utility
@@ -426,8 +522,9 @@ export const usePosState = () => {
     adjustments.value = []
     users.value = []
     groups.value = []
+    activityLogs.value = []
     if (import.meta.client) {
-      ['units', 'categories', 'colors', 'products', 'sales', 'adjustments', 'users', 'groups'].forEach(k => {
+      ['units', 'categories', 'colors', 'products', 'sales', 'adjustments', 'users', 'groups', 'activity_logs'].forEach(k => {
         localStorage.removeItem(`bpas_${k}`)
       })
       localStorage.setItem('bpas_clean_reset_done', 'yes')
@@ -437,66 +534,90 @@ export const usePosState = () => {
   // Unit Methods
   const addUnit = (unit: Unit) => {
     units.value.push(unit)
+    persist('units', units.value)
   }
 
-  const updateUnit = (id: number, updated: Partial<Unit>) => {
+  const updateUnit = (id: number, updated: Partial<Unit>): boolean => {
     const idx = units.value.findIndex(u => u.id === Number(id))
     if (idx !== -1) {
-      
       units.value[idx] = { ...units.value[idx], ...updated }
+      persist('units', units.value)
+      return true
     }
+    return false
   }
 
   const deleteUnit = (unitId: number) => {
     units.value = units.value.filter(u => u.id !== Number(unitId))
+    persist('units', units.value)
   }
 
   // Category Methods
   const addCategory = (category: Category) => {
     categories.value.push(category)
+    persist('categories', categories.value)
   }
 
-  const updateCategory = (id: number, updated: Partial<Category>) => {
+  const updateCategory = (id: number, updated: Partial<Category>): boolean => {
     const idx = categories.value.findIndex(c => c.id === Number(id))
     if (idx !== -1) {
       categories.value[idx] = { ...categories.value[idx], ...updated }
+      persist('categories', categories.value)
+      return true
     }
+    return false
   }
 
   const deleteCategory = (categoryId: number) => {
     categories.value = categories.value.filter(c => c.id !== Number(categoryId))
+    persist('categories', categories.value)
   }
 
   // Color Methods
   const addColor = (color: ColorItem) => {
     colors.value.push(color)
+    persist('colors', colors.value)
   }
 
-  const updateColor = (id: number, updated: Partial<ColorItem>) => {
+  const updateColor = (id: number, updated: Partial<ColorItem>): boolean => {
     const idx = colors.value.findIndex(c => c.id === Number(id))
     if (idx !== -1) {
       colors.value[idx] = { ...colors.value[idx], ...updated }
+      persist('colors', colors.value)
+      return true
     }
+    return false
   }
 
   const deleteColor = (colorId: number) => {
     colors.value = colors.value.filter(c => c.id !== Number(colorId))
+    persist('colors', colors.value)
   }
 
   // Product Methods
   const addProduct = (product: Product) => {
     products.value.push(product)
+    persist('products', products.value)
+    logActivity('CREATE_PRODUCT', `Added new fabric/service: ${product.name} (${product.code})`)
   }
 
-  const updateProduct = (id: number, updated: Partial<Product>) => {
+  const updateProduct = (id: number, updated: Partial<Product>): boolean => {
     const idx = products.value.findIndex(p => p.id === Number(id))
     if (idx !== -1) {
       products.value[idx] = { ...products.value[idx], ...updated }
+      persist('products', products.value)
+      logActivity('UPDATE_PRODUCT', `Updated specifications for ${products.value[idx].name} (${products.value[idx].code})`)
+      return true
     }
+    return false
   }
 
   const deleteProduct = (productId: number) => {
-    products.value = products.value.filter(p => p.id !== Number(productId))
+    const p = products.value.find(prod => prod.id === Number(productId))
+    const name = p ? p.name : `#${productId}`
+    products.value = products.value.filter(prod => prod.id !== Number(productId))
+    persist('products', products.value)
+    logActivity('DELETE_PRODUCT', `Removed ${name} from inventory catalog`)
   }
 
   const decrementStock = (cartItems: { id: number; quantity: number }[]) => {
@@ -523,13 +644,18 @@ export const usePosState = () => {
   const addSale = (sale: SaleRecord) => {
     sales.value.unshift(sale)
     persist('sales', sales.value)
+    logActivity('SALE_COMPLETED', `Completed invoice #${sale.reference_no} ($${Number(sale.grand_total ?? sale.total).toFixed(2)}) for ${sale.customer_name || 'Walk-in'}`, sale.created_by || 'Admin User')
   }
 
-  const updateSale = (id: number | string, updated: Partial<SaleRecord>) => {
+  const updateSale = (id: number | string, updated: Partial<SaleRecord>): boolean => {
     const idx = sales.value.findIndex(s => String(s.id) === String(id))
     if (idx !== -1) {
       sales.value[idx] = { ...sales.value[idx], ...updated }
+      persist('sales', sales.value)
+      logActivity('SALE_UPDATE', `Updated status of invoice #${sales.value[idx].reference_no} to ${updated.sale_status || sales.value[idx].sale_status}`)
+      return true
     }
+    return false
   }
 
   const processSaleReturn = (
@@ -577,6 +703,10 @@ export const usePosState = () => {
       sale.payment_status = 'Partially Refunded'
     }
 
+    persist('sales', sales.value)
+    persist('products', products.value)
+    logActivity('SALE_RETURN', `Processed refund of $${totalRefund.toFixed(2)} on invoice #${sale.reference_no}`)
+
     return true
   }
 
@@ -594,6 +724,9 @@ export const usePosState = () => {
         product.stock = Math.max(0, Math.round((product.stock - adjustment.quantity) * 100) / 100)
       }
     }
+    persist('adjustments', adjustments.value)
+    persist('products', products.value)
+    logActivity('ADJUSTMENT', `Stock ${adjustment.type}: ${adjustment.type === 'addition' ? '+' : '-'}${adjustment.quantity}${adjustment.unit} on ${adjustment.product_name} (${adjustment.reference_no})`, adjustment.created_by)
   }
 
   const deleteAdjustment = (id: number) => {
@@ -612,48 +745,59 @@ export const usePosState = () => {
       }
     }
     adjustments.value = adjustments.value.filter(a => a.id !== Number(id))
+    persist('adjustments', adjustments.value)
+    persist('products', products.value)
   }
 
   // User Methods
   const addUser = (user: SystemUser) => {
     users.value.push(user)
+    persist('users', users.value)
+    logActivity('CREATE_USER', `Created staff account for ${user.name} (@${user.username})`)
   }
 
-  const updateUser = (id: number, updated: Partial<SystemUser>) => {
+  const updateUser = (id: number, updated: Partial<SystemUser>): boolean => {
     const idx = users.value.findIndex(u => u.id === Number(id))
     if (idx !== -1) {
       users.value[idx] = { ...users.value[idx], ...updated }
+      persist('users', users.value)
+      logActivity('UPDATE_USER', `Updated staff profile for ${users.value[idx].name}`)
+      return true
     }
+    return false
   }
 
   const deleteUser = (id: number) => {
-    users.value = users.value.filter(u => u.id !== Number(id))
+    const u = users.value.find(user => user.id === Number(id))
+    users.value = users.value.filter(user => user.id !== Number(id))
+    persist('users', users.value)
+    if (u) logActivity('DELETE_USER', `Removed staff account ${u.name}`)
   }
 
   // Group Methods
   const addGroup = (group: SystemGroup) => {
     groups.value.push(group)
+    persist('groups', groups.value)
   }
 
-  const updateGroup = (id: number, updated: Partial<SystemGroup>) => {
+  const updateGroup = (id: number, updated: Partial<SystemGroup>): boolean => {
     const idx = groups.value.findIndex(g => g.id === Number(id))
     if (idx !== -1) {
       groups.value[idx] = { ...groups.value[idx], ...updated }
+      persist('groups', groups.value)
+      return true
     }
+    return false
   }
 
   const deleteGroup = (id: number) => {
     groups.value = groups.value.filter(g => g.id !== Number(id))
-  }
-
-  const updateStoreSettings = (newSettings: Partial<StoreSettings>) => {
-    storeSettings.value = { ...storeSettings.value, ...newSettings }
-    persist('store_settings', storeSettings.value)
+    persist('groups', groups.value)
   }
 
   return {
     storeSettings,
-    updateStoreSettings,
+    activeCompletedInvoice,
     units,
     categories,
     colors,
@@ -662,6 +806,8 @@ export const usePosState = () => {
     adjustments,
     users,
     groups,
+    activityLogs,
+    logActivity,
     addUnit,
     updateUnit,
     deleteUnit,

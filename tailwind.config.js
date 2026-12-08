@@ -9,8 +9,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', '"Noto Sans Khmer"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-        serif: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', '"Noto Sans Khmer"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', '"Noto Sans Khmer"', '"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', '"Kantumruy Pro"', 'monospace'],
         khmer: ['"Kantumruy Pro"', '"Noto Sans Khmer"', 'sans-serif'],
       },
@@ -37,6 +37,7 @@ module.exports = {
           gold: '#C5A059',
           goldLight: '#E6C98A',
           goldDark: '#9C7A35',
+          goldText: '#8B6A25', // WCAG AA compliant gold text on light backgrounds
         }
       }
     },

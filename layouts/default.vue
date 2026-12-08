@@ -13,7 +13,7 @@
         v-if="!isPosPage"
         class="relative z-30 h-20 bg-transparent flex items-center justify-between px-4 md:px-8 flex-shrink-0 print:hidden pt-2"
       >
-        <!-- LEFT: MOBILE TOGGLE & PAGE TITLE -->
+        <!-- LEFT: MOBILE TOGGLE & BREADCRUMB CONTEXT -->
         <div class="flex items-center gap-3">
           <!-- MOBILE DRAWER BUTTON -->
           <button
@@ -34,13 +34,11 @@
             </svg>
           </button>
 
-          <!-- PAGE TITLE -->
-          <div class="overflow-hidden">
-            <Transition name="title-fade" mode="out-in">
-              <h1 :key="pageTitle" class="text-2xl md:text-3xl font-extrabold text-stone-900 dark:text-stone-100 tracking-tight">
-                {{ pageTitle }}
-              </h1>
-            </Transition>
+          <!-- CONTEXT BREADCRUMB (Clean & Non-Duplicate) -->
+          <div class="flex items-center gap-2 text-xs md:text-sm">
+            <span class="text-stone-400 font-medium tracking-wide">{{ $t('nav.atelier') }}</span>
+            <span class="text-stone-300 dark:text-stone-700">/</span>
+            <span class="font-bold text-stone-800 dark:text-stone-200">{{ localizedPageTitle }}</span>
           </div>
         </div>
 
@@ -89,8 +87,8 @@
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
               </svg>
-              <!-- Pulsing Notification Dot -->
-              <span v-if="unreadCount > 0" class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#1C181C] pulse-dot"></span>
+              <!-- Unread Notification Indicator -->
+              <span v-if="unreadCount > 0" class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#7A1A24] ring-2 ring-white dark:ring-[#1C181C]"></span>
             </button>
 
             <!-- Notification Popover Tray -->
@@ -494,20 +492,20 @@ onUnmounted(() => {
   }
 })
 
-const pageTitle = computed(() => {
+const localizedPageTitle = computed(() => {
   const path = route.path
-  if (path === '/dashboard' || path === '/') return 'Dashboard'
-  if (path === '/inventory') return 'Inventory Catalog'
-  if (path === '/categories') return 'Categories'
-  if (path === '/units') return 'Units of Measurement'
-  if (path === '/colors') return 'Color Palette'
-  if (path === '/adjustments') return 'Stock Adjustments'
-  if (path === '/sales') return 'Sales & Orders'
-  if (path === '/reports') return 'Reports & Analytics'
-  if (path === '/users') return 'Users & Staff'
-  if (path === '/groups') return 'Roles & Groups'
-  if (path === '/activity-logs') return 'Activity Logs'
-  return 'Dashboard'
+  if (path === '/dashboard' || path === '/') return t('nav.dashboard')
+  if (path.startsWith('/inventory')) return t('nav.inventory')
+  if (path.startsWith('/categories')) return t('nav.categories')
+  if (path.startsWith('/units')) return t('nav.units')
+  if (path.startsWith('/colors')) return t('nav.colors')
+  if (path.startsWith('/adjustments')) return t('nav.adjustments')
+  if (path.startsWith('/sales')) return t('nav.sales')
+  if (path.startsWith('/reports')) return t('nav.reports')
+  if (path.startsWith('/users')) return t('nav.users')
+  if (path.startsWith('/groups')) return t('nav.roles_groups')
+  if (path.startsWith('/activity-logs')) return t('nav.activity_logs')
+  return t('nav.dashboard')
 })
 
 const toggleColorMode = () => {

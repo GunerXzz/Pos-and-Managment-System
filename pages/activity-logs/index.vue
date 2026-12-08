@@ -1,48 +1,76 @@
 <template>
-  <div class="p-6 md:p-8 space-y-8 animate-fade-in">
-    <!-- Header -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white dark:bg-themeDark p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
+  <div class="p-4 md:p-8 min-h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-800 dark:text-stone-200 space-y-6">
+    <!-- Header with Action -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center pb-4 border-b border-stone-200/80 dark:border-stone-800 gap-4">
       <div>
-        <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">{{ $t('activity_logs') }}</h1>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 font-medium">Monitor user actions and system events in real-time.</p>
+        <h1 class="text-xl md:text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
+          {{ $t('nav.activity_logs') }}
+        </h1>
+        <p class="text-xs md:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
+          {{ $t('subtitles.activity_logs') }}
+        </p>
       </div>
-      <div class="flex gap-3 w-full md:w-auto">
+
+      <div class="flex gap-2.5 w-full md:w-auto">
         <div class="relative w-full md:w-64">
-          <input type="text" placeholder="Search logs..." class="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-themeRed outline-none transition text-sm">
-          <svg class="w-5 h-5 absolute left-3 top-2.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <input 
+            v-model="searchQuery"
+            type="text" 
+            :placeholder="$t('actions.search') + '...'" 
+            class="w-full pl-9 pr-4 py-2 bg-stone-50/50 dark:bg-stone-950/50 border border-stone-200/80 dark:border-stone-800 rounded-xl focus:ring-2 focus:ring-[#C5A059]/40 focus:border-[#C5A059] outline-none transition text-xs text-stone-800 dark:text-stone-200 placeholder-stone-400"
+          />
+          <svg class="w-4 h-4 absolute left-3 top-2.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
         <div class="relative">
-          <button @click="showFilter = !showFilter" class="h-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 px-4 py-2 rounded-xl transition font-semibold flex items-center gap-2 border border-gray-200 dark:border-gray-700" title="Smart Filter">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
-            Filter
+          <button 
+            type="button"
+            @click="showFilter = !showFilter" 
+            class="h-full bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 px-3.5 py-2 rounded-xl transition font-medium flex items-center gap-2 border border-stone-200/80 dark:border-stone-800 text-xs shadow-sm cursor-pointer" 
+            title="Filter Activity"
+          >
+            <svg class="w-3.5 h-3.5 text-[#C5A059]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            <span>{{ $t('actions.filter') }}</span>
+            <span v-if="filterAction || filterDate" class="w-1.5 h-1.5 rounded-full bg-[#8B263E]"></span>
           </button>
           
-          <!-- Smart Filter Dropdown -->
-          <div v-if="showFilter" class="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-themeDark rounded-lg shadow-xl border border-gray-200 dark:border-gray-800 z-50 p-4 animate-fade-in">
-            <h3 class="text-sm font-bold border-b border-gray-200 dark:border-gray-800 pb-2 mb-3 text-themeGold">Smart Filter</h3>
+          <!-- Filter Dropdown -->
+          <div v-if="showFilter" class="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-stone-900 rounded-2xl shadow-xl border border-stone-200 dark:border-stone-800 z-50 p-4 animate-fade-in">
+            <div class="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2 mb-3">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-900 dark:text-stone-100">{{ $t('actions.filter') }}</h3>
+              <button 
+                v-if="filterAction || filterDate" 
+                type="button" 
+                @click="clearFilters" 
+                class="text-xs text-[#8B263E] hover:underline cursor-pointer"
+              >
+                {{ $t('actions.reset') }}
+              </button>
+            </div>
             <div class="space-y-3 text-left">
               <div>
-                <label class="block text-xs font-bold text-gray-500 mb-1">Action Type</label>
-                <select class="w-full p-2 border border-gray-300 dark:border-gray-700 rounded text-sm bg-white dark:bg-gray-900 focus:outline-none">
-                  <option value="">All Actions</option>
-                  <option value="create">Create</option>
-                  <option value="update">Update</option>
-                  <option value="delete">Delete</option>
-                  <option value="login">Login/Logout</option>
-                </select>
+                <label class="block text-xs font-medium text-stone-500 mb-1">Action Type</label>
+                <AppSelect 
+                  v-model="filterAction" 
+                  :options="actionFilterOptions" 
+                  size="sm" 
+                />
               </div>
               <div>
-                <label class="block text-xs font-bold text-gray-500 mb-1">Date Range</label>
-                <select class="w-full p-2 border border-gray-300 dark:border-gray-700 rounded text-sm bg-white dark:bg-gray-900 focus:outline-none">
-                  <option value="">All Time</option>
-                  <option value="today">Today</option>
-                  <option value="week">This Week</option>
-                </select>
+                <label class="block text-xs font-medium text-stone-500 mb-1">Date Range</label>
+                <AppSelect 
+                  v-model="filterDate" 
+                  :options="dateFilterOptions" 
+                  size="sm" 
+                />
               </div>
               <div class="pt-2">
-                <button @click="showFilter = false" class="w-full bg-themeRed text-white py-1.5 rounded text-sm font-bold hover:bg-red-800 transition">Apply Filters</button>
+                <button type="button" @click="showFilter = false" class="w-full bg-[#8B263E] hover:bg-[#721F32] text-white py-1.5 rounded-xl text-xs font-medium transition cursor-pointer shadow-sm">
+                  {{ $t('actions.close') }}
+                </button>
               </div>
             </div>
           </div>
@@ -50,49 +78,62 @@
       </div>
     </div>
 
-    <!-- Table -->
-    <div class="bg-white dark:bg-themeDark rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
-      <div class="overflow-x-auto">
+    <!-- Table Card -->
+    <div class="bg-white dark:bg-stone-900 rounded-3xl shadow-sm border border-stone-200/70 dark:border-stone-800/80 overflow-hidden flex-grow flex flex-col">
+      <div class="overflow-x-auto flex-grow">
         <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-gray-50/50 dark:bg-gray-900/50 border-b border-gray-100 dark:border-gray-800">
-              <th class="py-4 px-6 font-bold text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wider">Time</th>
-              <th class="py-4 px-6 font-bold text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wider">User</th>
-              <th class="py-4 px-6 font-bold text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wider">Action</th>
-              <th class="py-4 px-6 font-bold text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wider">Description</th>
+          <thead class="bg-stone-50/80 dark:bg-stone-900/90 border-b border-stone-200/80 dark:border-stone-800 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 sticky top-0 z-10">
+            <tr>
+              <th class="py-3.5 px-6">{{ $t('table.date_time') }}</th>
+              <th class="py-3.5 px-6">{{ $t('table.user') }}</th>
+              <th class="py-3.5 px-6">{{ $t('table.action') }}</th>
+              <th class="py-3.5 px-6">{{ $t('table.description') }}</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
-            <tr v-if="mockLogs.length === 0">
-              <td colspan="4" class="p-8 text-center text-gray-400 dark:text-gray-500 text-sm">
-                No activity logs recorded yet.
+          <tbody class="divide-y divide-stone-100 dark:divide-stone-800/60 text-sm">
+            <tr v-if="filteredLogs.length === 0">
+              <td colspan="4" class="p-12 text-center text-stone-400 dark:text-stone-500 text-xs">
+                <div class="max-w-xs mx-auto space-y-2">
+                  <p class="font-medium text-sm text-stone-700 dark:text-stone-300">{{ $t('empty.no_logs') }}</p>
+                  <p class="text-xs text-stone-400">
+                    {{ searchQuery || filterAction || filterDate ? 'Try adjusting your search or clearing active filters.' : $t('empty.no_logs_sub') }}
+                  </p>
+                  <button 
+                    v-if="searchQuery || filterAction || filterDate" 
+                    type="button"
+                    @click="clearFilters" 
+                    class="mt-2 text-xs font-medium text-[#8B263E] hover:underline cursor-pointer"
+                  >
+                    {{ $t('actions.reset') }}
+                  </button>
+                </div>
               </td>
             </tr>
-            <tr v-for="log in mockLogs" :key="log.id" class="hover:bg-gray-50/50 dark:hover:bg-gray-900/50 transition duration-150">
-              <td class="py-4 px-6 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ log.created_at }}</td>
-              <td class="py-4 px-6 font-medium text-gray-900 dark:text-white flex items-center gap-2">
-                <div class="w-8 h-8 rounded-full bg-themeRed/10 text-themeRed flex items-center justify-center text-xs font-bold border border-themeRed/20">
-                  {{ log.user_name.charAt(0) }}
+            <tr v-for="log in filteredLogs" :key="log.id" class="hover:bg-stone-50/60 dark:hover:bg-stone-800/40 transition">
+              <td class="py-3.5 px-6 text-xs text-stone-500 dark:text-stone-400 whitespace-nowrap font-mono">{{ log.created_at }}</td>
+              <td class="py-3.5 px-6 font-medium text-stone-900 dark:text-stone-100 flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full bg-[#8B263E]/10 text-[#8B263E] dark:text-[#E6C98A] flex items-center justify-center text-xs font-bold border border-[#8B263E]/20">
+                  {{ (log.user_name || 'U').charAt(0).toUpperCase() }}
                 </div>
-                {{ log.user_name }}
+                <span class="text-xs font-medium">{{ log.user_name || 'System' }}</span>
               </td>
-              <td class="py-4 px-6">
-                <span :class="getActionBadgeClass(log.action)" class="px-3 py-1 rounded-full text-xs font-bold tracking-wide shadow-sm">
+              <td class="py-3.5 px-6">
+                <span :class="getActionBadgeClass(log.action)" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium tracking-wide border">
                   {{ log.action }}
                 </span>
               </td>
-              <td class="py-4 px-6 text-sm text-gray-600 dark:text-gray-300">{{ log.description }}</td>
+              <td class="py-3.5 px-6 text-xs text-stone-600 dark:text-stone-300">{{ log.description }}</td>
             </tr>
           </tbody>
         </table>
       </div>
       
-      <!-- Pagination -->
-      <div v-if="mockLogs.length > 0" class="py-4 px-6 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
-        <div>Showing 1 to {{ mockLogs.length }} of {{ mockLogs.length }} logs</div>
+      <!-- Footer -->
+      <div v-if="filteredLogs.length > 0" class="py-3.5 px-6 border-t border-stone-200/80 dark:border-stone-800 flex items-center justify-between text-xs text-stone-400">
+        <div>Showing {{ filteredLogs.length }} of {{ activityLogs.length }} logged events</div>
         <div class="flex gap-2">
-          <button class="px-3 py-1 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-50 transition" disabled>Previous</button>
-          <button class="px-3 py-1 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition" disabled>Next</button>
+          <button class="px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 transition cursor-not-allowed" disabled>Previous</button>
+          <button class="px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 transition cursor-not-allowed" disabled>Next</button>
         </div>
       </div>
     </div>
@@ -100,31 +141,95 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-
-const showFilter = ref(false)
+import { ref, computed } from 'vue'
 import { useHead } from '#imports'
+import { usePosState } from '~/composables/usePosState'
 
 useHead({
-  title: 'Activity Logs - BPAS POS'
+  title: 'Activity Logs - Pidan Khmer Silk'
 })
 
-const mockLogs = ref([])
+const { activityLogs } = usePosState()
+
+const showFilter = ref(false)
+const searchQuery = ref('')
+const filterAction = ref('')
+const filterDate = ref('')
+
+const actionFilterOptions = [
+  { value: '', label: 'All Actions' },
+  { value: 'SALE', label: 'Sales & Invoices' },
+  { value: 'CREATE', label: 'Creation (Products / Adjustments)' },
+  { value: 'UPDATE', label: 'Updates' },
+  { value: 'DELETE', label: 'Deletions' },
+  { value: 'RETURN', label: 'Sales Returns' },
+  { value: 'LOGIN', label: 'Auth & Sessions' }
+]
+
+const dateFilterOptions = [
+  { value: '', label: 'All Time' },
+  { value: 'today', label: 'Today' },
+  { value: 'week', label: 'Past 7 Days' }
+]
+
+const clearFilters = () => {
+  searchQuery.value = ''
+  filterAction.value = ''
+  filterDate.value = ''
+}
+
+const filteredLogs = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase()
+  const actionPrefix = filterAction.value.toUpperCase()
+
+  return (activityLogs.value || []).filter(log => {
+    // Search match
+    if (query) {
+      const matchDesc = (log.description || '').toLowerCase().includes(query)
+      const matchUser = (log.user_name || '').toLowerCase().includes(query)
+      const matchAction = (log.action || '').toLowerCase().includes(query)
+      if (!matchDesc && !matchUser && !matchAction) return false
+    }
+
+    // Action match
+    if (actionPrefix) {
+      if (!log.action.toUpperCase().includes(actionPrefix)) return false
+    }
+
+    // Date range match
+    if (filterDate.value === 'today') {
+      const todayStr = new Date().toISOString().slice(0, 10)
+      if (!log.created_at || !log.created_at.startsWith(todayStr)) return false
+    } else if (filterDate.value === 'week') {
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+      const logDate = new Date(log.created_at)
+      if (isNaN(logDate.getTime()) || logDate < sevenDaysAgo) return false
+    }
+
+    return true
+  })
+})
 
 const getActionBadgeClass = (action) => {
-  switch (action) {
-    case 'LOGIN':
-    case 'LOGOUT':
-      return 'bg-gray-200 text-gray-800 dark:bg-gray-800 dark:text-gray-300 border border-gray-300 dark:border-gray-600'
-    case 'SALE_COMPLETED':
-      return 'bg-themeGold/20 text-yellow-800 dark:text-themeGold border border-themeGold/50'
-    case 'DELETE_PRODUCT':
-      return 'bg-themeRed/20 text-red-800 dark:text-red-400 border border-themeRed/50'
-    case 'CREATE_PRODUCT':
-    case 'UPDATE_PRODUCT':
-      return 'bg-themeDarkRed/20 text-red-900 dark:text-red-300 border border-themeDarkRed/50'
-    default:
-      return 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700'
+  const a = (action || '').toUpperCase()
+  if (a.includes('LOGIN') || a.includes('LOGOUT')) {
+    return 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300 border-stone-200 dark:border-stone-700'
   }
+  if (a.includes('SALE') || a.includes('CHECKOUT')) {
+    return 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60'
+  }
+  if (a.includes('DELETE')) {
+    return 'bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200 dark:border-rose-800/60'
+  }
+  if (a.includes('RETURN')) {
+    return 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-800/60'
+  }
+  if (a.includes('CREATE') || a.includes('ADD')) {
+    return 'bg-sky-50 text-sky-800 dark:bg-sky-950/40 dark:text-sky-300 border-sky-200 dark:border-sky-800/60'
+  }
+  if (a.includes('UPDATE') || a.includes('EDIT')) {
+    return 'bg-indigo-50 text-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60'
+  }
+  return 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300 border-stone-200 dark:border-stone-700'
 }
 </script>
