@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: back-end
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pidan_ci
+          POSTGRES_PASSWORD: pidan_ci_local_only
+          POSTGRES_DB: postgres
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U pidan_ci -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test -- --runInBand
+      - run: npm run test:e2e
+        env:
+          DATABASE_HOST: 127.0.0.1
+          DATABASE_PORT: ${{ job.services.postgres.ports[5432] }}
+          DATABASE_USER: pidan_ci
+          DATABASE_PASSWORD: pidan_ci_local_only
+          DATABASE_NAME: postgres
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: front-end
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - run: node --test tests/*.test.mjs
+      - run: npm run build
+      - name: Build the Compose production images
+        working-directory: .
+        env:
+          DATABASE_PASSWORD: pidan_ci_image_build_only
+        run: docker compose build
+      - name: Inspect runtime Docker images and security headers
+        working-directory: .
+        env:
+          DATABASE_PASSWORD: pidan_ci_image_build_only
+        run: |
+          docker pull node:24-alpine >/dev/null
+          docker image inspect node:24-alpine --format 'BASE_IMAGE={{.RepoTags}} DIGEST={{index .RepoDigests 0}}'
+          FE_IMG=$(docker compose config --images | grep frontend | head -n 1)
+          BE_IMG=$(docker compose config --images | grep backend | head -n 1)
+          echo "FE_IMG=$FE_IMG BE_IMG=$BE_IMG"
+          docker run --rm --entrypoint node "$FE_IMG" -e "
+            const fs=require('fs'), cp=require('child_process');
+            console.log('FE_NODE=' + process.version);
+            console.log('FE_NPM=' + cp.execSync('npm -v').toString().trim());
+            const npmTar='/usr/local/lib/node_modules/npm/node_modules/tar/package.json';
+            console.log('FE_NPM_TAR=' + (fs.existsSync(npmTar) ? JSON.parse(fs.readFileSync(npmTar,'utf8')).version : 'absent'));
+            for (const p of ['@intlify/core','@intlify/core-base','@intlify/message-compiler','@intlify/shared','@intlify/vue-i18n-extensions','vue-i18n','tar']) {
+              const f='/app/.output/server/node_modules/' + p + '/package.json';
+              console.log('FE_OUT_' + p + '=' + (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f,'utf8')).version : 'absent'));
+            }
+          "
+          docker run --rm --entrypoint node "$BE_IMG" -e "
+            const fs=require('fs'), cp=require('child_process');
+            console.log('BE_NODE=' + process.version);
+            console.log('BE_NPM=' + cp.execSync('npm -v').toString().trim());
+            const npmTar='/usr/local/lib/node_modules/npm/node_modules/tar/package.json';
+            console.log('BE_NPM_TAR=' + (fs.existsSync(npmTar) ? JSON.parse(fs.readFileSync(npmTar,'utf8')).version : 'absent'));
+            console.log('BE_TYPEORM=' + JSON.parse(fs.readFileSync('/app/node_modules/typeorm/package.json','utf8')).version);
+          "
+      - name: Verify cashier and owner flows in Chromium
+        working-directory: .
+        env:
+          PIDAN_BROWSER_DIR: ${{ runner.temp }}/pidan-browser
+        run: |
+          npm install --prefix "$PIDAN_BROWSER_DIR" --no-save --ignore-scripts playwright-core@1.65.2
+          "$PIDAN_BROWSER_DIR/node_modules/.bin/playwright-core" install --with-deps chromium
+          node test/run-pos-browser-smoke.cjs
