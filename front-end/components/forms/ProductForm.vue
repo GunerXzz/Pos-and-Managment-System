@@ -195,7 +195,7 @@
               <div class="text-xs text-stone-500">
                 <span class="font-bold text-themeRed dark:text-red-400">Click to upload</span> or drag and drop
               </div>
-              <p class="text-[10px] text-stone-400">PNG, JPG, WebP up to 5MB</p>
+              <p class="text-[10px] text-stone-400">PNG, JPG, WebP (auto-optimized to fit under 1 MB)</p>
             </div>
           </div>
         </div>
@@ -203,11 +203,14 @@
         <div>
           <label class="block text-xs md:text-sm font-bold mb-2 text-stone-700 dark:text-stone-300">Image Preview</label>
           <div class="w-full h-44 rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800/40 flex items-center justify-center overflow-hidden relative group">
-            <img 
-              v-if="form.image" 
-              :src="form.image" 
-              alt="Product Preview" 
-              class="w-full h-full object-cover"
+            <CommonProductImage
+              v-if="form.image"
+              :src="form.image"
+              :alt="form.name || 'Product Preview'"
+              :code="form.code"
+              :color-code="selectedColorObject?.code"
+              size="lg"
+              :show-label="true"
             />
             <div v-else class="text-stone-400 text-xs flex flex-col items-center gap-1">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -416,7 +419,44 @@ const handleFileDrop = (e: DragEvent) => {
 const readFile = (file: File) => {
   const reader = new FileReader()
   reader.onload = (e) => {
-    form.value.image = e.target?.result as string
+    const rawDataUrl = e.target?.result as string
+    if (!rawDataUrl) return
+
+    // Skip raster resizing for SVG
+    if (file.type === 'image/svg+xml') {
+      form.value.image = rawDataUrl
+      return
+    }
+
+    // Client-side resize & compress (max 800px, JPEG 0.82) so phone photos never exceed 2MB API limit
+    const img = new Image()
+    img.onload = () => {
+      const maxDim = 800
+      let { width, height } = img
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) {
+          height = Math.round((height * maxDim) / width)
+          width = maxDim
+        } else {
+          width = Math.round((width * maxDim) / height)
+          height = maxDim
+        }
+      }
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      if (!ctx) {
+        form.value.image = rawDataUrl
+        return
+      }
+      ctx.drawImage(img, 0, 0, width, height)
+      form.value.image = canvas.toDataURL('image/jpeg', 0.82)
+    }
+    img.onerror = () => {
+      form.value.image = rawDataUrl
+    }
+    img.src = rawDataUrl
   }
   reader.readAsDataURL(file)
 }

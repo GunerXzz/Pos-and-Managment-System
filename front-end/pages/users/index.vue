@@ -1,13 +1,9 @@
 <template>
-  <div class="p-4 md:p-8 space-y-6">
-    <!-- Header with Breadcrumbs & Action -->
+  <CommonModuleLocked v-if="!isFeatureEnabled('users_roles')" module-name="Users & Role Groups" />
+  <div v-else class="p-4 md:p-8 space-y-6">
+    <!-- Header with Action (No duplicate breadcrumb — topbar already displays it) -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <div class="flex items-center gap-2 text-xs text-stone-400 mb-1">
-          <span>{{ $t('nav.atelier') }}</span>
-          <span>/</span>
-          <span class="text-stone-700 dark:text-stone-300 font-medium">{{ $t('nav.users') }}</span>
-        </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100">
           {{ $t('nav.users') }}
         </h1>
@@ -52,15 +48,15 @@
 
       <!-- Table View -->
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse whitespace-nowrap">
+        <table class="w-full text-left border-collapse">
           <thead class="bg-stone-50/70 dark:bg-stone-900/40 text-stone-500 dark:text-stone-400 border-b border-stone-200/60 dark:border-stone-800/60">
             <tr>
-              <th class="py-3.5 px-5 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.name') }}</th>
-              <th class="py-3.5 px-5 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.username') }}</th>
-              <th class="py-3.5 px-5 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.contact') }}</th>
-              <th class="py-3.5 px-5 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.role_group') }}</th>
-              <th class="py-3.5 px-5 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.status') }}</th>
-              <th class="py-3.5 px-5 font-bold uppercase tracking-wider text-[11px] text-right">{{ $t('table.actions') }}</th>
+              <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.name') }}</th>
+              <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.username') }}</th>
+              <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.contact') }}</th>
+              <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.role_group') }}</th>
+              <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.status') }}</th>
+              <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[11px] text-right">{{ $t('table.actions') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-stone-100 dark:divide-stone-800/60">
@@ -83,27 +79,27 @@
               :key="user.id" 
               class="hover:bg-stone-50/80 dark:hover:bg-stone-800/40 transition-colors"
             >
-              <td class="py-3.5 px-5 font-bold text-stone-800 dark:text-stone-100 text-xs sm:text-sm">
+              <td class="py-3 px-3.5 font-bold text-stone-800 dark:text-stone-100 text-xs sm:text-sm whitespace-nowrap">
                 <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-full bg-[#7A1A24]/10 dark:bg-[#7A1A24]/30 text-[#7A1A24] dark:text-[#E6C98A] flex items-center justify-center text-xs font-bold border border-[#7A1A24]/20 shrink-0">
+                  <div class="w-8 h-8 rounded-full bg-[#8B263E] text-white flex items-center justify-center text-xs font-bold shadow-xs shrink-0 uppercase">
                     {{ user.name.charAt(0) }}
                   </div>
                   <span>{{ user.name }}</span>
                 </div>
               </td>
-              <td class="py-3.5 px-5 font-mono text-xs text-stone-600 dark:text-stone-400">
+              <td class="py-3 px-3.5 font-mono text-xs text-stone-600 dark:text-stone-400 whitespace-nowrap">
                 @{{ user.username }}
               </td>
-              <td class="py-3.5 px-5 text-xs text-stone-600 dark:text-stone-300">
-                <div>{{ user.email }}</div>
-                <div class="text-[11px] text-stone-400 font-mono">{{ user.phone }}</div>
+              <td class="py-3 px-3.5 text-xs text-stone-600 dark:text-stone-300 max-w-[200px]">
+                <div class="truncate">{{ user.email }}</div>
+                <div class="text-[11px] text-stone-400 font-mono truncate">{{ user.phone }}</div>
               </td>
-              <td class="py-3.5 px-5">
+              <td class="py-3 px-3.5 whitespace-nowrap">
                 <span class="bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 px-2.5 py-1 rounded-full text-xs font-bold">
                   {{ getGroupName(user.group_id) }}
                 </span>
               </td>
-              <td class="py-3.5 px-5">
+              <td class="py-3 px-3.5 whitespace-nowrap">
                 <span 
                   :class="user.status_id === 1 
                     ? 'text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60' 
@@ -113,11 +109,11 @@
                   {{ user.status_id === 1 ? 'Active' : 'Inactive' }}
                 </span>
               </td>
-              <td class="py-3.5 px-5 text-right">
+              <td class="py-3 px-3.5 text-right whitespace-nowrap">
                 <div class="flex items-center justify-end gap-1.5">
                   <NuxtLink 
                     :to="'/users/edit?id=' + user.id" 
-                    class="px-3 py-1 text-xs font-bold rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 border border-amber-500/20 transition-all btn-press inline-flex items-center gap-1"
+                    class="px-2.5 py-1 text-xs font-bold rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 border border-amber-500/20 transition-all btn-press inline-flex items-center gap-1"
                     :title="$t('actions.edit')"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -126,9 +122,9 @@
                     <span>{{ $t('actions.edit') }}</span>
                   </NuxtLink>
                   <button 
-                    v-if="user.id !== 1" 
+                    v-if="user.id !== 1 && user.id !== currentUser?.id" 
                     @click="handleDeleteUser(user)" 
-                    class="px-3 py-1 text-xs font-bold rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 transition-all btn-press inline-flex items-center gap-1 cursor-pointer"
+                    class="px-2.5 py-1 text-xs font-bold rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 transition-all btn-press inline-flex items-center gap-1 cursor-pointer"
                     :title="$t('actions.delete')"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -149,8 +145,10 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { usePosState } from '~/composables/usePosState'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 
-const { users, groups, deleteUser: stateDeleteUser } = usePosState()
+const { users, groups, currentUser, deleteUser: stateDeleteUser } = usePosState()
+const { isFeatureEnabled } = usePlatformConfig()
 const { showConfirm, showAlert } = useUiAlert()
 const searchQuery = ref('')
 

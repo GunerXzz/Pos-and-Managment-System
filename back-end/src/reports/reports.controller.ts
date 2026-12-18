@@ -12,12 +12,14 @@ import { Response } from 'express';
 import { ReportsService } from './reports.service';
 import { SessionGuard } from '../common/guards/session.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
+import { FeatureFlagGuard } from '../common/guards/feature-flag.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { RequireFeature } from '../common/decorators/require-feature.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { User } from '../users/entities/user.entity';
 
 @Controller('reports')
-@UseGuards(SessionGuard, RolesGuard)
+@UseGuards(SessionGuard, RolesGuard, FeatureFlagGuard)
 export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 
@@ -44,6 +46,7 @@ export class ReportsController {
 
   @Post('export/:type')
   @Roles('ADMIN', 'AUDITOR')
+  @RequireFeature('reports')
   createExport(
     @Param('type') type: 'sales' | 'inventory' | 'adjustments',
     @CurrentUser() actor: User,
@@ -55,12 +58,14 @@ export class ReportsController {
 
   @Get('exports')
   @Roles('ADMIN', 'AUDITOR')
+  @RequireFeature('reports')
   listExports() {
     return this.reportsService.listExports();
   }
 
   @Get('exports/:id/download')
   @Roles('ADMIN', 'AUDITOR')
+  @RequireFeature('reports')
   async downloadExport(
     @Param('id', ParseIntPipe) id: number,
     @Res() res: Response,

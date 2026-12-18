@@ -2,6 +2,10 @@
 @config "../../tailwind.config.js";
 
 :root {
+  --brand-primary: #8B263E;
+  --brand-accent: #C5A059;
+  --brand-primary-foreground: #FFFFFF;
+  --focus-ring: #C5A059;
   --surface-canvas: #131114;
   --surface-card: #1C181C;
   --surface-input: #262126;
@@ -203,6 +207,129 @@
     transform: none !important;
     filter: none !important;
   }
+}
+
+/* ============================================================
+   DYNAMIC LIVE BRANDING THEME OVERRIDES
+   Maps Atelier primary & accent Tailwind utilities to CSS vars
+   so live platform branding updates re-theme the app instantly.
+   ============================================================ */
+.bg-\[\#8B263E\],
+.bg-\[\#7A1A24\],
+.bg-atelier-red,
+.bg-themeRed {
+  background-color: var(--brand-primary) !important;
+}
+
+.hover\:bg-\[\#721F32\]:hover,
+.hover\:bg-\[\#94222E\]:hover,
+.hover\:bg-atelier-redDark:hover,
+.hover\:bg-atelier-redLight:hover {
+  background-color: color-mix(in srgb, var(--brand-primary) 86%, black) !important;
+}
+
+.bg-\[\#8B263E\]\/10,
+.bg-\[\#7A1A24\]\/10,
+.bg-atelier-red\/10 {
+  background-color: color-mix(in srgb, var(--brand-primary) 12%, transparent) !important;
+}
+
+.dark .dark\:bg-\[\#8B263E\]\/20,
+.dark .dark\:bg-\[\#7A1A24\]\/30 {
+  background-color: color-mix(in srgb, var(--brand-primary) 26%, transparent) !important;
+}
+
+.text-\[\#8B263E\],
+.text-\[\#7A1A24\],
+.text-atelier-red,
+.text-themeRed {
+  color: var(--brand-primary) !important;
+}
+
+.hover\:text-\[\#8B263E\]:hover {
+  color: var(--brand-primary) !important;
+}
+
+.border-\[\#8B263E\],
+.border-\[\#7A1A24\] {
+  border-color: var(--brand-primary) !important;
+}
+
+.border-\[\#8B263E\]\/20,
+.border-\[\#7A1A24\]\/20 {
+  border-color: color-mix(in srgb, var(--brand-primary) 25%, transparent) !important;
+}
+
+.hover\:border-\[\#8B263E\]\/40:hover {
+  border-color: color-mix(in srgb, var(--brand-primary) 45%, transparent) !important;
+}
+
+.bg-\[\#C5A059\],
+.bg-atelier-gold,
+.bg-themeGold {
+  background-color: var(--brand-accent) !important;
+}
+
+.hover\:bg-\[\#C5A059\]:hover {
+  background-color: var(--brand-accent) !important;
+}
+
+.bg-\[\#C5A059\]\/15,
+.bg-atelier-gold\/20 {
+  background-color: color-mix(in srgb, var(--brand-accent) 18%, transparent) !important;
+}
+
+.text-\[\#C5A059\],
+.text-atelier-gold,
+.text-themeGold {
+  color: var(--brand-accent) !important;
+}
+
+.hover\:text-\[\#C5A059\]:hover {
+  color: var(--brand-accent) !important;
+}
+
+.border-\[\#C5A059\],
+.border-atelier-gold {
+  border-color: var(--brand-accent) !important;
+}
+
+.border-\[\#C5A059\]\/30,
+.border-atelier-gold\/30 {
+  border-color: color-mix(in srgb, var(--brand-accent) 32%, transparent) !important;
+}
+
+.hover\:border-\[\#C5A059\]:hover,
+.hover\:border-atelier-gold:hover {
+  border-color: var(--brand-accent) !important;
+}
+
+.focus\:border-\[\#C5A059\]:focus,
+.focus\:border-atelier-gold:focus {
+  border-color: var(--brand-accent) !important;
+}
+
+.focus\:ring-\[\#C5A059\]:focus {
+  --tw-ring-color: var(--brand-accent) !important;
+}
+
+.focus\:ring-\[\#C5A059\]\/40:focus,
+.ring-\[\#C5A059\]\/30,
+.ring-\[\#C5A059\]\/50 {
+  --tw-ring-color: color-mix(in srgb, var(--brand-accent) 40%, transparent) !important;
+}
+
+.from-\[\#7A1A24\],
+.from-\[\#8B263E\] {
+  --tw-gradient-from: var(--brand-primary) !important;
+}
+
+.from-\[\#C5A059\] {
+  --tw-gradient-from: var(--brand-accent) !important;
+}
+
+.to-\[\#C5A059\] {
+  --tw-gradient-to: var(--brand-accent) !important;
 }
 
 @media print {

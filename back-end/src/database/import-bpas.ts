@@ -210,18 +210,18 @@ async function run() {
         INSERT INTO "sales" (
           "reference_no", "order_type", "subtotal", "item_discounts",
           "global_discount", "global_discount_type", "total",
-          "exchange_rate", "total_khr", "amount_paid",
-          "sale_status", "fulfillment_status", "payment_status",
+          "exchange_rate", "total_khr", "amount_paid", "additional_payment_usd",
+          "sale_status", "invoice_status", "fulfillment_status", "payment_status",
           "payment_method", "customer_name", "customer_phone",
           "cashier_name", "created_at"
         )
         VALUES (
           $1, 'direct', $2, $3,
           $4, $5, $6,
-          $7, $8, $9,
-          $10, 'completed', $11,
-          $12, $13, $14,
-          $15, $16
+          $7, $8, $9, $9,
+          $10, $11, 'completed', $12,
+          $13, $14, $15,
+          $16, $17
         )
         RETURNING "id"
         `,
@@ -236,6 +236,7 @@ async function run() {
           s.totalKHR,
           s.amountPaid,
           s.saleStatus,
+          s.invoiceStatus,
           s.paymentStatus,
           s.paymentMethod,
           s.customerName,

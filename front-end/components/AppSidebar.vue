@@ -37,11 +37,11 @@
           </div>
 
           <div v-if="!isCollapsed" class="flex flex-col min-w-0 transition-opacity duration-200">
-            <h1 class="text-sm font-extrabold text-white tracking-widest uppercase truncate leading-tight font-sans">
+            <h1 class="text-xs font-extrabold text-white tracking-wider uppercase truncate leading-tight font-sans" :title="storeNameEn">
               {{ storeNameEn }}
             </h1>
-            <span class="text-[10px] text-[#C5A059] font-medium tracking-wide truncate mt-0.5">
-              {{ storeNameKm }} • Boutique POS
+            <span class="text-[10px] text-[#C5A059] font-medium tracking-wide truncate mt-0.5" :title="storeNameKm">
+              {{ storeNameKm }}
             </span>
           </div>
         </div>
@@ -131,7 +131,7 @@
               ? 'bg-[#7A1A24] text-white shadow-md font-bold'
               : 'text-stone-300 hover:text-white hover:bg-white/10 hover:translate-x-1'
           ]"
-          :title="$t('dashboard')"
+          :title="$t('nav.dashboard')"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -150,7 +150,7 @@
               d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
             />
           </svg>
-          <span v-if="!isCollapsed">{{ $t('dashboard') }}</span>
+          <span v-if="!isCollapsed">{{ $t('nav.dashboard') }}</span>
         </NuxtLink>
 
         <!-- SECTION: INVENTORY -->
@@ -237,6 +237,7 @@
         </NuxtLink>
 
         <NuxtLink
+          v-if="isFeatureEnabled('adjustments')"
           to="/adjustments"
           @click="closeSidebar()"
           :class="[
@@ -284,6 +285,26 @@
         </NuxtLink>
 
         <NuxtLink
+          v-if="isFeatureEnabled('pos_register')"
+          to="/registers"
+          @click="closeSidebar()"
+          :class="[
+            isCollapsed ? 'justify-center px-2 py-3' : 'px-4 py-2.5 gap-3.5',
+            'flex items-center rounded-2xl transition-all duration-200 btn-press font-semibold text-sm',
+            $route.path === '/registers'
+              ? 'bg-[#7A1A24] text-white shadow-md font-bold'
+              : 'text-stone-300 hover:text-white hover:bg-white/10 hover:translate-x-1'
+          ]"
+          title="Register Shifts"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" :class="['h-5 w-5 flex-shrink-0', $route.path === '/registers' ? 'text-[#E6C98A]' : 'text-stone-400']" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span v-if="!isCollapsed">Register Shifts</span>
+        </NuxtLink>
+
+        <NuxtLink
+          v-if="isFeatureEnabled('reports')"
           to="/reports"
           @click="closeSidebar()"
           :class="[
@@ -302,6 +323,7 @@
         </NuxtLink>
 
         <NuxtLink
+          v-if="isFeatureEnabled('users_roles')"
           to="/users"
           @click="closeSidebar()"
           :class="[
@@ -320,6 +342,7 @@
         </NuxtLink>
 
         <NuxtLink
+          v-if="isFeatureEnabled('users_roles')"
           to="/groups"
           @click="closeSidebar()"
           :class="[
@@ -338,6 +361,7 @@
         </NuxtLink>
 
         <NuxtLink
+          v-if="isFeatureEnabled('activity_logs')"
           to="/activity-logs"
           @click="closeSidebar()"
           :class="[
@@ -354,6 +378,38 @@
           </svg>
           <span v-if="!isCollapsed">{{ $t('activity_logs') }}</span>
         </NuxtLink>
+
+        <!-- PLATFORM OWNER CONTROL -->
+        <template v-if="isPlatformOwner">
+          <div class="pt-3 pb-1">
+            <p
+              v-if="!isCollapsed"
+              class="px-4 text-[11px] font-bold text-[#C5A059] uppercase tracking-wider"
+            >
+              Platform Owner
+            </p>
+            <div v-else class="my-1 border-t border-[#C5A059]/30"></div>
+          </div>
+
+          <NuxtLink
+            to="/platform-admin"
+            @click="closeSidebar()"
+            :class="[
+              isCollapsed ? 'justify-center px-2 py-3' : 'px-4 py-2.5 gap-3.5',
+              'flex items-center rounded-2xl transition-all duration-200 btn-press font-semibold text-sm border',
+              $route.path.startsWith('/platform-admin')
+                ? 'bg-[#7A1A24] text-white border-[#C5A059]/60 shadow-md font-bold'
+                : 'text-[#E6C98A] border-[#C5A059]/25 bg-[#C5A059]/10 hover:bg-[#C5A059]/20 hover:text-white hover:translate-x-1'
+            ]"
+            title="Platform Control"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0 text-[#C5A059]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span v-if="!isCollapsed">Platform Control</span>
+          </NuxtLink>
+        </template>
 
         <!-- LOGOUT -->
         <div class="mt-6 border-t border-white/10 pt-3 pb-3">
@@ -391,11 +447,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useStoreBranding } from '~/composables/useStoreBranding'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 
 const props = defineProps<{ isOpen: boolean }>()
 const emit = defineEmits<{ (e: 'update:isOpen', value: boolean): void }>()
 
 const { storeNameEn, storeNameKm, storeLogo } = useStoreBranding()
+const { isFeatureEnabled, isPlatformOwner } = usePlatformConfig()
 const isCollapsed = ref(false)
 
 const closeSidebar = () => {

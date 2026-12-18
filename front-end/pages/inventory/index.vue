@@ -108,33 +108,31 @@
 
     <!-- Table Card -->
     <div class="bg-white dark:bg-[#1C181C] rounded-3xl shadow-xs border border-stone-200/70 dark:border-stone-800/80 flex-grow overflow-hidden flex flex-col">
-      <div class="overflow-x-auto h-full">
-        <table class="w-full text-left border-collapse whitespace-nowrap">
+      <div class="overflow-x-auto flex-grow">
+        <table class="w-full text-left border-collapse">
           <thead class="bg-stone-50/70 dark:bg-stone-900/40 text-stone-500 dark:text-stone-400 border-b border-stone-200/60 dark:border-stone-800/60 sticky top-0 z-10">
             <tr>
-              <th class="p-4 w-10">
+              <th class="py-3 px-3 w-10">
                 <input 
                   type="checkbox" 
                   @change="toggleAll" 
-                  :checked="selectedProductsToPrint.length === filteredProducts.length && filteredProducts.length > 0" 
-                  class="w-4 h-4 rounded text-[#7A1A24] border-stone-300 focus:ring-[#7A1A24]" 
-                  aria-label="Select all products"
+                  :checked="paginatedProducts.length > 0 && paginatedProducts.every(p => selectedProductsToPrint.some(s => s.id === p.id))" 
+                  class="w-4 h-4 rounded accent-[#8B263E] bg-white dark:bg-stone-800 border-stone-300 dark:border-stone-600 cursor-pointer" 
+                  aria-label="Select all visible products"
                 />
               </th>
-              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.image') }}</th>
-              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.product_name') }}</th>
-              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.code') }}</th>
-              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.category') }}</th>
-              <th class="p-3 md:p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.color') }}</th>
-              <th class="p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.cost') }}</th>
-              <th class="p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.price') }}</th>
-              <th class="p-4 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.stock') }}</th>
-              <th class="p-4 font-bold uppercase tracking-wider text-[11px] text-right">{{ $t('table.actions') }}</th>
+              <th class="py-3 px-2.5 w-14 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.image') }}</th>
+              <th class="py-3 px-3 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.product_name') }}</th>
+              <th class="py-3 px-3 hidden lg:table-cell font-bold uppercase tracking-wider text-[11px]">{{ $t('table.category') }}</th>
+              <th class="py-3 px-3 font-bold uppercase tracking-wider text-[11px] text-right">{{ $t('table.cost') }}</th>
+              <th class="py-3 px-3 font-bold uppercase tracking-wider text-[11px] text-right">{{ $t('table.price') }}</th>
+              <th class="py-3 px-3 font-bold uppercase tracking-wider text-[11px] text-right">{{ $t('table.stock') }}</th>
+              <th class="py-3 px-3 font-bold uppercase tracking-wider text-[11px] text-right">{{ $t('table.actions') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="filteredProducts.length === 0">
-              <td colspan="10" class="p-10 text-center text-stone-400">
+              <td colspan="8" class="p-10 text-center text-stone-400">
                 <div class="flex flex-col items-center justify-center">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-stone-400 mb-2 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
@@ -144,85 +142,139 @@
                 </div>
               </td>
             </tr>
-            <tr v-for="product in filteredProducts" :key="product.id" class="border-b border-gray-100 dark:border-gray-800 hover:bg-red-50 dark:hover:bg-red-900/10 transition" :class="{'bg-red-50/50 dark:bg-red-900/20': selectedProductsToPrint.some(p => p.id === product.id)}">
-              <td class="p-4">
+            <tr
+              v-for="product in paginatedProducts"
+              :key="product.id"
+              class="border-b border-stone-100 dark:border-stone-800/80 hover:bg-stone-50/80 dark:hover:bg-stone-800/30 transition"
+              :class="{'bg-[#8B263E]/5 dark:bg-[#8B263E]/15': selectedProductsToPrint.some(p => p.id === product.id)}"
+            >
+              <td class="py-2.5 px-3">
                 <input 
                   type="checkbox" 
                   :value="product" 
                   v-model="selectedProductsToPrint" 
-                  class="w-4 h-4 rounded text-themeRed border-gray-300 focus:ring-themeRed" 
+                  class="w-4 h-4 rounded accent-[#8B263E] bg-white dark:bg-stone-800 border-stone-300 dark:border-stone-600 cursor-pointer" 
                   :aria-label="'Select ' + product.name + ' for printing'"
                 />
               </td>
-              <td class="p-4">
-                <div v-if="product.image" class="w-12 h-12 rounded-lg border border-gray-300 dark:border-gray-600 overflow-hidden shadow-2xs">
-                  <img :src="product.image" :alt="product.name" class="w-full h-full object-cover" />
-                </div>
-                <div v-else class="w-12 h-12 rounded-lg border border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center shadow-2xs relative overflow-hidden" :style="{ backgroundColor: mockColors[product.color_id]?.code ? `${mockColors[product.color_id]?.code}22` : '#FAF7F2' }">
-                  <span class="w-4 h-4 rounded-full border border-black/10 shadow-2xs" :style="{ backgroundColor: mockColors[product.color_id]?.code || product.colorCode || '#C5A059' }"></span>
-                  <span class="text-[9px] font-mono font-bold text-gray-500 dark:text-gray-400 mt-0.5 uppercase tracking-wider">{{ (product.code || 'PK').slice(0, 3) }}</span>
-                </div>
-              </td>
-              <td class="p-4">
-                <div class="font-bold text-md dark:text-white flex items-center gap-2">
-                  {{ product.name }}
-                  <span v-if="product.is_service" class="bg-blue-100 text-blue-800 text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider font-bold">Service</span>
+              <td class="py-2.5 px-2.5">
+                <div class="w-10 h-10 rounded-xl border border-stone-200 dark:border-stone-700 overflow-hidden shadow-2xs shrink-0">
+                  <CommonProductImage
+                    :src="product.image"
+                    :alt="product.name"
+                    :code="product.code"
+                    :color-code="mockColors[product.color_id]?.code || product.colorCode"
+                    size="sm"
+                  />
                 </div>
               </td>
-              <td class="p-4 font-mono text-sm font-bold text-gray-700 dark:text-gray-300">
-                <div class="inline-block px-2 py-0.5 bg-gray-100 dark:bg-[#252936] rounded border border-gray-200 dark:border-gray-700 text-xs">{{ product.code }}</div>
-                <div class="text-[11px] text-gray-400 mt-0.5">{{ mockBarcodeTypes[product.barcode_type_id]?.name }}</div>
+              <td class="py-2.5 px-3 max-w-[260px]">
+                <div class="font-bold text-xs md:text-sm text-stone-900 dark:text-stone-100 truncate flex items-center gap-1.5" :title="product.name">
+                  <span class="truncate">{{ product.name }}</span>
+                  <span v-if="product.is_service" class="shrink-0 bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] px-1.5 py-0.5 rounded-full uppercase tracking-wider font-bold">Service</span>
+                </div>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 rounded border border-stone-200/80 dark:border-stone-700">
+                    {{ product.code }}
+                  </span>
+                  <span
+                    v-if="mockColors[product.color_id] || product.colorName"
+                    class="inline-flex items-center gap-1 text-[11px] text-stone-500 dark:text-stone-400 truncate"
+                  >
+                    <span class="w-2.5 h-2.5 rounded-full border border-black/10 shrink-0" :style="{ backgroundColor: mockColors[product.color_id]?.code || product.colorCode || '#C5A059' }"></span>
+                    {{ mockColors[product.color_id]?.name || product.colorName }}
+                  </span>
+                </div>
               </td>
-              <td class="p-4 text-sm text-gray-600 dark:text-gray-300">
-                <span class="bg-gray-100 dark:bg-[#252936] border border-gray-200 dark:border-gray-700 px-2 py-1 rounded text-xs">
+              <td class="py-2.5 px-3 hidden lg:table-cell max-w-[160px]">
+                <span class="inline-block max-w-full truncate bg-stone-100 dark:bg-stone-800/90 border border-stone-200/80 dark:border-stone-700 px-2 py-0.5 rounded-lg text-[11px] text-stone-600 dark:text-stone-300" :title="mockCategories[product.category_id]?.name || 'Fabrics'">
                   {{ mockCategories[product.category_id]?.name || 'Fabrics' }}
                 </span>
               </td>
-              <td class="p-4">
-                <div class="flex items-center gap-2">
-                  <span class="w-4 h-4 rounded-full border border-gray-300 dark:border-gray-600" :style="{ backgroundColor: mockColors[product.color_id]?.code || product.colorCode || '#ccc' }"></span>
-                  <span class="text-xs font-semibold">{{ mockColors[product.color_id]?.name || product.colorName || 'Standard' }}</span>
-                </div>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                <div class="font-mono tabular-nums text-xs font-semibold text-stone-600 dark:text-stone-300">${{ (product.cost || 0).toFixed(2) }}</div>
+                <div class="text-[10px] text-stone-400">/ {{ mockUnits[product.purchase_unit]?.code || product.unit }}</div>
               </td>
-              <td class="p-3 md:p-4 font-medium text-stone-600 dark:text-stone-300">
-                <div class="font-mono tabular-nums text-xs font-semibold text-stone-700 dark:text-stone-300">${{ (product.cost || 0).toFixed(2) }}</div>
-                <div class="text-[11px] text-stone-400">Per {{ mockUnits[product.purchase_unit]?.name || product.unit }}</div>
-              </td>
-              <td class="p-3 md:p-4">
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">
                 <div class="font-mono tabular-nums text-sm font-extrabold text-[#7A1A24] dark:text-[#E6C98A]">${{ product.price.toFixed(2) }}</div>
-                <div class="text-[11px] text-stone-400">Per {{ mockUnits[product.sale_unit]?.name || product.unit }}</div>
+                <div class="text-[10px] text-stone-400">/ {{ mockUnits[product.sale_unit]?.code || product.unit }}</div>
               </td>
-              <td class="p-3 md:p-4">
-                <div class="flex flex-col">
-                  <span class="font-mono tabular-nums text-xs font-bold" :class="product.stock <= product.alert_quantity ? 'text-[#7A1A24] dark:text-rose-400' : 'text-stone-800 dark:text-stone-200'">
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                <div class="flex flex-col items-end">
+                  <span class="font-mono tabular-nums text-xs font-bold" :class="product.stock <= product.alert_quantity && !product.is_service ? 'text-[#7A1A24] dark:text-rose-400' : 'text-stone-800 dark:text-stone-200'">
                     {{ product.stock }} {{ mockUnits[product.sale_unit]?.code || product.unit }}
                   </span>
-                  <span v-if="product.stock <= product.alert_quantity" class="text-[10px] font-bold text-[#7A1A24] dark:text-rose-400 uppercase tracking-wider">Alert: &le; {{ product.alert_quantity }}</span>
+                  <span v-if="product.stock <= product.alert_quantity && !product.is_service" class="text-[10px] font-bold text-[#7A1A24] dark:text-rose-400 uppercase tracking-wider">
+                    {{ product.stock <= 0 ? 'Out' : `Low ≤ ${product.alert_quantity}` }}
+                  </span>
                 </div>
               </td>
-              <td class="p-3 md:p-4 text-right">
-                <div class="flex items-center justify-end gap-1.5">
-                  <button @click="openQrModal(product)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-[#C5A059]/10 text-[#8B6A25] dark:text-[#C5A059] hover:bg-[#C5A059]/20 border border-[#C5A059]/20 transition inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer" :title="$t('actions.print_labels')">
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                <div class="flex items-center justify-end gap-1">
+                  <button @click="openQrModal(product)" class="p-1.5 rounded-lg bg-[#C5A059]/10 text-[#8B6A25] dark:text-[#C5A059] hover:bg-[#C5A059]/20 border border-[#C5A059]/25 transition cursor-pointer" :title="$t('actions.print_labels')" :aria-label="'Print label for ' + product.name">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg>
-                    <span>{{ $t('actions.print') }}</span>
                   </button>
-                  <NuxtLink :to="'/inventory/detail?id=' + product.id" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 border border-sky-500/20 transition inline-flex items-center gap-1 uppercase tracking-wider" :title="$t('actions.view')">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                  <NuxtLink :to="'/inventory/detail?id=' + product.id" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 border border-sky-500/20 transition inline-flex items-center gap-1" :title="$t('actions.view')">
                     <span>{{ $t('actions.view') }}</span>
                   </NuxtLink>
-                  <NuxtLink v-if="canManageProducts" :to="'/inventory/edit?id=' + product.id" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 transition inline-flex items-center gap-1 uppercase tracking-wider" :title="$t('actions.edit')">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                  <NuxtLink v-if="canManageProducts" :to="'/inventory/edit?id=' + product.id" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 transition inline-flex items-center gap-1" :title="$t('actions.edit')">
                     <span>{{ $t('actions.edit') }}</span>
                   </NuxtLink>
-                  <button v-if="canManageProducts" @click="deleteProduct(product)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 transition inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer" :title="$t('actions.delete')">
+                  <button v-if="canManageProducts" @click="deleteProduct(product)" class="p-1.5 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 transition cursor-pointer" :title="$t('actions.delete')" :aria-label="'Delete ' + product.name">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                    <span>{{ $t('actions.delete') }}</span>
                   </button>
                 </div>
               </td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <!-- Pagination Bar -->
+      <div
+        v-if="filteredProducts.length > 0"
+        class="px-4 py-3 border-t border-stone-200/80 dark:border-stone-800 bg-stone-50/60 dark:bg-stone-900/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-600 dark:text-stone-400"
+      >
+        <div class="flex items-center gap-3">
+          <span>
+            Showing <strong class="font-mono text-stone-900 dark:text-stone-100">{{ pageStart }}–{{ pageEnd }}</strong>
+            of <strong class="font-mono text-stone-900 dark:text-stone-100">{{ filteredProducts.length }}</strong> SKUs
+          </span>
+          <div class="flex items-center gap-1">
+            <button
+              v-for="sz in [25, 50, 100]"
+              :key="sz"
+              type="button"
+              @click="pageSize = sz; currentPage = 1"
+              :class="pageSize === sz ? 'bg-[#8B263E] text-white font-bold' : 'bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-[#C5A059]'"
+              class="px-2 py-0.5 rounded-md font-mono text-[11px] transition cursor-pointer"
+            >
+              {{ sz }}
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            :disabled="currentPage <= 1"
+            @click="currentPage--"
+            class="px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 font-semibold disabled:opacity-40 hover:border-[#C5A059] transition cursor-pointer"
+          >
+            Previous
+          </button>
+          <span class="px-2 font-mono text-xs text-stone-700 dark:text-stone-300">
+            {{ currentPage }} / {{ totalPages }}
+          </span>
+          <button
+            type="button"
+            :disabled="currentPage >= totalPages"
+            @click="currentPage++"
+            class="px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 font-semibold disabled:opacity-40 hover:border-[#C5A059] transition cursor-pointer"
+          >
+            Next
+          </button>
+        </div>
       </div>
     </div>
 
@@ -391,7 +443,7 @@ watch(searchQuery, (val) => {
 })
 
 const { products, categories, units, colors, currentUser, refreshCatalog, deleteProduct: stateDeleteProduct } = usePosState()
-const canManageProducts = computed(() => ['ADMIN', 'AUDITOR'].includes(currentUser.value?.role))
+const canManageProducts = computed(() => ['ADMIN', 'AUDITOR', 'PLATFORM_OWNER'].includes(currentUser.value?.role))
 const api = useApi()
 const { showAlert } = useUiAlert()
 const exporting = ref(false)
@@ -433,9 +485,33 @@ const filteredProducts = computed(() => {
   return list
 })
 
+const currentPage = ref(1)
+const pageSize = ref(25)
+
+watch([searchQuery, filterCategory, filterStock, filterType], () => {
+  currentPage.value = 1
+})
+
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredProducts.value.length / pageSize.value)))
+
+const paginatedProducts = computed(() => {
+  const safePage = Math.min(currentPage.value, totalPages.value)
+  const start = (safePage - 1) * pageSize.value
+  return filteredProducts.value.slice(start, start + pageSize.value)
+})
+
+const pageStart = computed(() => {
+  if (filteredProducts.value.length === 0) return 0
+  return (Math.min(currentPage.value, totalPages.value) - 1) * pageSize.value + 1
+})
+
+const pageEnd = computed(() => {
+  return Math.min(filteredProducts.value.length, Math.min(currentPage.value, totalPages.value) * pageSize.value)
+})
+
 const toggleAll = (e) => {
   if (e.target.checked) {
-    selectedProductsToPrint.value = [...filteredProducts.value]
+    selectedProductsToPrint.value = [...paginatedProducts.value]
   } else {
     selectedProductsToPrint.value = []
   }

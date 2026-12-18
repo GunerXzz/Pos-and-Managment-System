@@ -18,13 +18,16 @@ import {
 } from './dto/users.dto';
 import { SessionGuard } from '../common/guards/session.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
+import { FeatureFlagGuard } from '../common/guards/feature-flag.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { RequireFeature } from '../common/decorators/require-feature.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { User } from './entities/user.entity';
 
 @Controller()
-@UseGuards(SessionGuard, RolesGuard)
+@UseGuards(SessionGuard, RolesGuard, FeatureFlagGuard)
 @Roles('ADMIN')
+@RequireFeature('users_roles')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 

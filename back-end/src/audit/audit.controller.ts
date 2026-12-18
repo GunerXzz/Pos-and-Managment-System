@@ -9,11 +9,14 @@ import {
 import { AuditService } from './audit.service';
 import { SessionGuard } from '../common/guards/session.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
+import { FeatureFlagGuard } from '../common/guards/feature-flag.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { RequireFeature } from '../common/decorators/require-feature.decorator';
 
 @Controller('activity-logs')
-@UseGuards(SessionGuard, RolesGuard)
+@UseGuards(SessionGuard, RolesGuard, FeatureFlagGuard)
 @Roles('ADMIN')
+@RequireFeature('activity_logs')
 export class AuditController {
   constructor(private readonly auditService: AuditService) {}
 

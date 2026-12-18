@@ -118,6 +118,7 @@
       <!-- Action Buttons: Dedicated A5 Print vs 80mm Slip vs New Order -->
       <div class="p-4 bg-atelier-paper/60 dark:bg-atelier-dark/60 border-t border-atelier-border dark:border-atelier-borderDark flex flex-wrap items-center gap-2">
         <button 
+          v-if="isFeatureEnabled('a5_invoice')"
           type="button"
           @click="$emit('printA5')"
           class="flex-1 py-2.5 px-3 bg-[#8B263E] hover:bg-[#721F32] text-white font-bold rounded-xl text-xs transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer btn-press"
@@ -131,10 +132,13 @@
         <button 
           type="button"
           @click="$emit('printSlip')"
-          class="py-2.5 px-3 bg-white dark:bg-stone-800 hover:bg-stone-50 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border border-stone-200 dark:border-stone-700 font-bold rounded-xl text-xs transition shadow-2xs cursor-pointer btn-press"
+          :class="isFeatureEnabled('a5_invoice')
+            ? 'bg-white dark:bg-stone-800 hover:bg-stone-50 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border border-stone-200 dark:border-stone-700'
+            : 'flex-1 bg-[#8B263E] hover:bg-[#721F32] text-white'"
+          class="py-2.5 px-3 font-bold rounded-xl text-xs transition shadow-2xs cursor-pointer btn-press"
           title="Print 80mm Thermal Receipt Slip"
         >
-          80mm Slip
+          {{ isFeatureEnabled('a5_invoice') ? '80mm Slip' : 'Print 80mm Slip' }}
         </button>
 
         <button 
@@ -153,6 +157,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useStoreBranding } from '~/composables/useStoreBranding'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 
 const props = withDefaults(defineProps<{
   modelValue: boolean
@@ -170,6 +175,7 @@ const emit = defineEmits<{
 }>()
 
 const { storeNameEn, storeNameKm, storeAddress, storePhone } = useStoreBranding()
+const { isFeatureEnabled } = usePlatformConfig()
 
 const invoiceDate = computed(() => {
   if (props.invoice?.date) return props.invoice.date

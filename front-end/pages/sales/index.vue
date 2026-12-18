@@ -26,17 +26,17 @@
     <!-- Table Card -->
     <div class="bg-white dark:bg-stone-900 rounded-3xl shadow-sm border border-stone-200/70 dark:border-stone-800/80 flex-grow overflow-hidden flex flex-col print:hidden">
       <div class="overflow-x-auto flex-grow h-full">
-        <table class="w-full text-left border-collapse whitespace-nowrap">
-          <thead class="bg-stone-50/80 dark:bg-stone-900/90 text-stone-500 dark:text-stone-400 border-b border-stone-200/80 dark:border-stone-800 text-xs font-semibold uppercase tracking-wider sticky top-0 z-10">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-stone-50/80 dark:bg-stone-900/90 text-stone-500 dark:text-stone-400 border-b border-stone-200/80 dark:border-stone-800 text-[11px] font-semibold uppercase tracking-wider sticky top-0 z-10">
             <tr>
-              <th class="p-4">{{ $t('table.reference_no') }}</th>
-              <th class="p-4">{{ $t('table.date_time') }}</th>
-              <th class="p-4">{{ $t('table.customer') }}</th>
-              <th class="p-4">{{ $t('table.cashier') }}</th>
-              <th class="p-4">{{ $t('table.status') }}</th>
-              <th class="p-4">{{ $t('table.payment') }}</th>
-              <th class="p-4 text-right">{{ $t('table.grand_total') }}</th>
-              <th class="p-4 text-center">{{ $t('table.actions') }}</th>
+              <th class="py-3 px-3">{{ $t('table.reference_no') }}</th>
+              <th class="py-3 px-3">{{ $t('table.date_time') }}</th>
+              <th class="py-3 px-3">{{ $t('table.customer') }}</th>
+              <th class="py-3 px-3 hidden xl:table-cell">{{ $t('table.cashier') }}</th>
+              <th class="py-3 px-3">{{ $t('table.status') }}</th>
+              <th class="py-3 px-3">{{ $t('table.payment') }}</th>
+              <th class="py-3 px-3 text-right">{{ $t('table.grand_total') }}</th>
+              <th class="py-3 px-3 text-right">{{ $t('table.actions') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-stone-100 dark:divide-stone-800/60 text-sm">
@@ -62,17 +62,17 @@
               :key="sale.id" 
               class="hover:bg-stone-50/80 dark:hover:bg-stone-800/40 transition"
             >
-              <td class="p-4 font-mono font-medium text-xs text-[#8B263E] dark:text-[#E6C98A]">{{ sale.reference_no }}</td>
-              <td class="p-4 text-xs text-stone-600 dark:text-stone-300">
+              <td class="py-3 px-3 font-mono font-semibold text-xs text-[#8B263E] dark:text-[#E6C98A] whitespace-nowrap">{{ sale.reference_no }}</td>
+              <td class="py-3 px-3 text-xs text-stone-600 dark:text-stone-300 whitespace-nowrap">
                 <div class="font-medium">{{ sale.date }}</div>
                 <div class="text-[11px] text-stone-400">{{ sale.time || '' }}</div>
               </td>
-              <td class="p-4 text-xs text-stone-600 dark:text-stone-300">
-                <div class="font-medium text-stone-900 dark:text-stone-100">{{ sale.customer_name || 'Walk-in Customer' }}</div>
-                <div v-if="sale.customer_phone" class="text-[11px] text-stone-400 font-mono">{{ sale.customer_phone }}</div>
+              <td class="py-3 px-3 text-xs text-stone-600 dark:text-stone-300 max-w-[160px]">
+                <div class="font-medium text-stone-900 dark:text-stone-100 truncate">{{ sale.customer_name || 'Walk-in Customer' }}</div>
+                <div v-if="sale.customer_phone" class="text-[11px] text-stone-400 font-mono truncate">{{ sale.customer_phone }}</div>
               </td>
-              <td class="p-4 text-xs font-medium text-stone-700 dark:text-stone-300">{{ sale.created_by || 'Admin User' }}</td>
-              <td class="p-4">
+              <td class="py-3 px-3 text-xs font-medium text-stone-700 dark:text-stone-300 hidden xl:table-cell whitespace-nowrap">{{ sale.created_by || 'Admin User' }}</td>
+              <td class="py-3 px-3 whitespace-nowrap">
                 <span 
                   :class="sale.invoice_status === 'RETURN' || ['returned', 'partial_return'].includes(sale.sale_status)
                     ? 'bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200 dark:border-rose-800/60' 
@@ -84,42 +84,43 @@
                   {{ sale.invoice_status || 'NEW' }}
                 </span>
               </td>
-              <td class="p-4">
+              <td class="py-3 px-3 whitespace-nowrap">
                 <span :class="{
                   'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60': sale.payment_status === 'paid',
                   'bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200 dark:border-rose-800/60': sale.payment_status === 'refunded',
-                  'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-800/60': sale.payment_status?.includes('partial')
-                }" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium border capitalize">
+                  'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-800/60': sale.payment_status?.includes('partial') || sale.payment_status === 'pending'
+                }" class="px-2 py-0.5 rounded-full text-[11px] font-medium border capitalize">
                   {{ (sale.payment_status || 'paid').replaceAll('_', ' ') }}
                 </span>
-                <div class="text-[11px] text-stone-400 mt-0.5">{{ sale.payment_method === 'khqr' ? 'KHQR' : sale.payment_method || '?' }}</div>
+                <div class="text-[11px] text-stone-400 mt-0.5">{{ sale.payment_method === 'khqr' ? 'KHQR' : sale.payment_method || '-' }}</div>
               </td>
-              <td class="p-4 text-right">
+              <td class="py-3 px-3 text-right whitespace-nowrap">
                 <div class="font-mono tabular-nums font-bold text-sm text-[#8B263E] dark:text-[#E6C98A]">${{ (sale.grand_total || sale.total || 0).toFixed(2) }}</div>
                 <div v-if="sale.returned_total" class="font-mono tabular-nums text-xs text-rose-500 font-medium">Ref: -${{ sale.returned_total.toFixed(2) }}</div>
               </td>
-              <td class="p-4 text-center">
-                <div class="flex items-center justify-center gap-1.5">
+              <td class="py-3 px-3 text-right whitespace-nowrap">
+                <div class="flex items-center justify-end gap-1">
                   <NuxtLink 
                     :to="'/sales/detail?id=' + sale.id" 
-                    class="px-2.5 py-1 text-xs font-medium rounded-lg text-stone-600 dark:text-stone-300 hover:text-[#C5A059] hover:bg-stone-100 dark:hover:bg-stone-800 transition inline-flex items-center gap-1 cursor-pointer" 
+                    class="px-2.5 py-1 text-xs font-medium rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 hover:text-[#C5A059] transition inline-flex items-center gap-1 cursor-pointer" 
                     title="View Invoice"
                   >
                     {{ $t('actions.view') }}
                   </NuxtLink>
                   <button 
-                    v-if="canManageSales && sale.order_type === 'tailoring'" @click="openUpdateModal(sale)"
-                    class="px-2.5 py-1 text-xs font-medium rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 transition inline-flex items-center gap-1 cursor-pointer" 
+                    v-if="canManageSales && isFeatureEnabled('tailoring') && sale.order_type === 'tailoring'" @click="openUpdateModal(sale)"
+                    class="px-2 py-1 text-xs font-medium rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 transition inline-flex items-center gap-1 cursor-pointer" 
                     title="Update Status"
                   >
                     {{ $t('actions.update_status') }}
                   </button>
                   <NuxtLink 
-                    v-if="canManageSales && sale.invoice_status !== 'RETURN' && sale.items.some(item => remainingQuantity(item) > 0)" :to="'/sales/detail?id=' + sale.id"
-                    class="px-2.5 py-1 text-xs font-medium rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition inline-flex items-center gap-1 cursor-pointer" 
+                    v-if="canManageSales && isFeatureEnabled('returns_exchanges') && sale.invoice_status !== 'RETURN' && sale.items.some(item => remainingQuantity(item) > 0)"
+                    :to="'/sales/detail?id=' + sale.id + '&action=return'"
+                    class="px-2 py-1 text-xs font-medium rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition inline-flex items-center gap-1 cursor-pointer" 
                     title="Return / Exchange"
                   >
-                    {{ $t('actions.process_return') }}
+                    Return
                   </NuxtLink>
                 </div>
               </td>
@@ -158,11 +159,13 @@
 import { ref, computed } from 'vue'
 import { remainingQuantity } from '~/utils/saleWorkflow'
 import { usePosState } from '~/composables/usePosState'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 
 const { sales, updateFulfillment, currentUser } = usePosState()
+const { isFeatureEnabled } = usePlatformConfig()
 const { showAlert } = useUiAlert()
 const { searchQuery } = useGlobalSearch()
-const canManageSales = computed(() => ['ADMIN', 'CASHIER'].includes(currentUser.value?.role))
+const canManageSales = computed(() => ['ADMIN', 'CASHIER', 'PLATFORM_OWNER'].includes(currentUser.value?.role))
 
 const filteredSales = computed(() => {
   if (!searchQuery.value.trim()) return sales.value

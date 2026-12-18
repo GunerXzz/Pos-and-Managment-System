@@ -1,5 +1,6 @@
 <template>
-  <div class="p-4 md:p-8 min-h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-800 dark:text-stone-200">
+  <CommonModuleLocked v-if="!isFeatureEnabled('users_roles')" module-name="Users & Role Groups" />
+  <div v-else class="p-4 md:p-8 min-h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-800 dark:text-stone-200">
     <!-- Header -->
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 pb-4 border-b border-stone-200/80 dark:border-stone-800 gap-4">
       <div>
@@ -91,8 +92,10 @@
 
 <script setup>
 import { usePosState } from '~/composables/usePosState'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 
 const { groups, deleteGroup } = usePosState()
+const { isFeatureEnabled } = usePlatformConfig()
 const { showConfirm, showAlert } = useUiAlert()
 const protectedGroupCodes = new Set(['ADMIN', 'CASHIER', 'AUDITOR'])
 

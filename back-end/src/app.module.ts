@@ -13,6 +13,8 @@ import { AdjustmentsModule } from './adjustments/adjustments.module';
 import { ReportsModule } from './reports/reports.module';
 import { AuditModule } from './audit/audit.module';
 import { SettingsModule } from './settings/settings.module';
+import { PlatformModule } from './platform/platform.module';
+import { RegistersModule } from './registers/registers.module';
 
 @Module({
   imports: [
@@ -34,9 +36,11 @@ import { SettingsModule } from './settings/settings.module';
       synchronize: false,
     }),
     AuditModule,
+    PlatformModule,
     AuthModule,
     UsersModule,
     CatalogModule,
+    RegistersModule,
     SalesModule,
     AdjustmentsModule,
     ReportsModule,

@@ -56,7 +56,7 @@ export default defineI18nConfig(() => ({
         back: 'Back',
         confirm: 'Confirm',
         download_csv: 'Download CSV',
-        generate_report: 'Generate Real Report',
+        generate_report: 'Generate Report',
         update_status: 'Status',
         process_return: 'Return / Refund',
         sign_in: 'Sign In',

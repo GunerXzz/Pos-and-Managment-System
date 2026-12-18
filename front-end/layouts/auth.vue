@@ -17,7 +17,15 @@
 </template>
 
 <script setup>
+import { onMounted } from 'vue'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
+
 const colorMode = useColorMode()
+const { loadPlatformConfig } = usePlatformConfig()
+
+onMounted(() => {
+  void loadPlatformConfig()
+})
 
 const toggleColorMode = () => {
   colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'

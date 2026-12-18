@@ -65,6 +65,7 @@ export interface ParsedBpasSale {
   totalKHR: string;
   amountPaid: string;
   saleStatus: string;
+  invoiceStatus: 'NEW' | 'RETURN';
   paymentStatus: string;
   paymentMethod: string;
   customerName: string;
@@ -502,6 +503,10 @@ export function parseBpasDump(sqlContent: string): BpasImportBundle {
     const paymentMethod =
       paymentMethodBySaleId.get(legacyId) || normalizePaymentMethod(s.payment_method);
 
+    const saleStatus = normalizeSaleStatus(s.sale_status);
+    const invoiceStatus: 'NEW' | 'RETURN' =
+      saleStatus === 'returned' || totalDec.lt(0) ? 'RETURN' : 'NEW';
+
     sales.push({
       legacyId,
       referenceNo: refNo,
@@ -514,7 +519,8 @@ export function parseBpasDump(sqlContent: string): BpasImportBundle {
       exchangeRate: effectiveRate.toFixed(4),
       totalKHR,
       amountPaid: paidDec.toFixed(4),
-      saleStatus: normalizeSaleStatus(s.sale_status),
+      saleStatus,
+      invoiceStatus,
       paymentStatus: normalizePaymentStatus(s.payment_status),
       paymentMethod,
       customerName: (s.customer || 'General Customer').trim(),

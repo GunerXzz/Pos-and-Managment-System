@@ -1,5 +1,6 @@
 <template>
-  <div class="p-4 md:p-8 min-h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-800 dark:text-stone-200 space-y-6">
+  <CommonModuleLocked v-if="!isFeatureEnabled('activity_logs')" module-name="Activity & Audit Logs" />
+  <div v-else class="p-4 md:p-8 min-h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-800 dark:text-stone-200 space-y-6">
     <!-- Header with Action -->
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center pb-4 border-b border-stone-200/80 dark:border-stone-800 gap-4">
       <div>
@@ -150,15 +151,18 @@
 import { ref, computed, onMounted } from 'vue'
 import { useHead } from '#imports'
 import { usePosState } from '~/composables/usePosState'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 
 useHead({
   title: 'Activity Logs - Pidan Khmer Silk'
 })
 
 const { activityLogs, currentUser, fetchMe, refreshActivityLogs } = usePosState()
-const isAdmin = computed(() => currentUser.value?.role === 'ADMIN')
+const { isFeatureEnabled } = usePlatformConfig()
+const isAdmin = computed(() => ['ADMIN', 'PLATFORM_OWNER'].includes(currentUser.value?.role || ''))
 
 onMounted(async () => {
+  if (!isFeatureEnabled('activity_logs')) return
   if (!currentUser.value) {
     await fetchMe()
   }

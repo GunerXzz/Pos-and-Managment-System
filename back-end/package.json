@@ -16,6 +16,8 @@
     "migration:revert": "npm run typeorm -- migration:revert",
     "create-admin": "ts-node -r tsconfig-paths/register src/database/create-admin.ts",
     "create-admin:prod": "node dist/database/create-admin.js",
+    "create-owner": "ts-node -r tsconfig-paths/register src/database/create-owner.ts",
+    "create-owner:prod": "node dist/database/create-owner.js",
     "import:bpas": "ts-node -r tsconfig-paths/register src/database/import-bpas.ts",
     "import:bpas:prod": "node dist/database/import-bpas.js",
     "test": "jest",

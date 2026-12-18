@@ -234,6 +234,7 @@
               <span class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Format:</span>
               <div class="inline-flex rounded-xl p-0.5 bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-bold">
                 <button 
+                  v-if="isFeatureEnabled('a5_invoice')"
                   type="button"
                   @click="activePrintFormat = 'a5'"
                   :class="activePrintFormat === 'a5' 
@@ -259,7 +260,7 @@
 
           <!-- A5 ROYAL INVOICE PREVIEW -->
           <div 
-            v-if="activePrintFormat === 'a5'"
+            v-if="activePrintFormat === 'a5' && isFeatureEnabled('a5_invoice')"
             class="grow bg-stone-100 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 rounded-2xl p-2 md:p-3 overflow-y-auto max-h-[520px] flex justify-center shadow-inner"
           >
             <div class="w-full max-w-[480px] bg-white shadow-md rounded-xl overflow-hidden">
@@ -367,6 +368,7 @@
 import { ref, computed, watch } from 'vue'
 import Decimal from 'decimal.js'
 import { useStoreBranding } from '~/composables/useStoreBranding'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 import { checkoutLineAmounts, canSubmitCashTender, roundUSD } from '~/utils/saleWorkflow'
 
 const props = withDefaults(defineProps<{
@@ -394,8 +396,12 @@ const emit = defineEmits<{
 }>()
 
 const { storeConfig, storeNameEn, storeNameKm, storeAddress, storePhone, storeLogo } = useStoreBranding()
+const { isFeatureEnabled } = usePlatformConfig()
 
-const activePrintFormat = ref<'a5' | '80mm'>('a5')
+const activePrintFormat = ref<'a5' | '80mm'>(isFeatureEnabled('a5_invoice') ? 'a5' : '80mm')
+watch(() => isFeatureEnabled('a5_invoice'), (enabled) => {
+  if (!enabled) activePrintFormat.value = '80mm'
+})
 const paymentMethod = ref<'scan' | 'cash'>('scan')
 const cashReceivedUSD = ref<number | null>(null)
 const cashReceivedKHR = ref<number | null>(null)
@@ -442,7 +448,7 @@ defineExpose({ submit })
 
 watch(() => props.modelValue, (open) => {
   if (open) {
-    activePrintFormat.value = props.storeSettings?.printFormat === '80mm' ? '80mm' : 'a5'
+    activePrintFormat.value = (!isFeatureEnabled('a5_invoice') || props.storeSettings?.printFormat === '80mm') ? '80mm' : 'a5'
     paymentMethod.value = 'scan'
     cashReceivedUSD.value = null
     cashReceivedKHR.value = null

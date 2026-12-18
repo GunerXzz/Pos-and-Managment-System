@@ -67,5 +67,16 @@ describe('bpas-parser', () => {
     expect(bundle.sales[0].items).toHaveLength(1);
     expect(bundle.sales[0].items[0].discount).toBe('10.0000');
     expect(bundle.sales[0].items[0].discountType).toBe('percent');
+    expect(bundle.sales[0].invoiceStatus).toBe('NEW');
+  });
+
+  it('marks returned or negative-total BPAS invoices as invoiceStatus RETURN', () => {
+    const dump = [
+      "INSERT INTO `bpas_sales` (`id`, `date`, `reference_no`, `customer`, `total`, `grand_total`, `sale_status`, `payment_status`, `paid`, `currency_rate_kh`) VALUES (21, '2026-08-29 11:00:00', 'POS26/0010', 'Walk In', '-260.0000', '-260.0000', 'returned', 'pending', '0.0000', '4050');",
+    ].join('\n');
+    const bundle = parseBpasDump(dump);
+    expect(bundle.sales).toHaveLength(1);
+    expect(bundle.sales[0].saleStatus).toBe('returned');
+    expect(bundle.sales[0].invoiceStatus).toBe('RETURN');
   });
 });

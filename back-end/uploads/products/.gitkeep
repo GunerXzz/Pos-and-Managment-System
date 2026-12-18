@@ -1,0 +1,3 @@
+# Drop legacy BPAS product photos (.jpg / .png / .webp) into this folder.
+# The backend serves them automatically at GET /api/v1/uploads/products/<filename>
+# without any database changes or Docker rebuilds.

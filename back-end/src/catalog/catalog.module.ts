@@ -6,10 +6,11 @@ import { Color } from './entities/color.entity';
 import { Product } from './entities/product.entity';
 import { CatalogService } from './catalog.service';
 import { CatalogController } from './catalog.controller';
+import { UploadsController } from './uploads.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Unit, Category, Color, Product])],
-  controllers: [CatalogController],
+  controllers: [CatalogController, UploadsController],
   providers: [CatalogService],
   exports: [CatalogService, TypeOrmModule],
 })

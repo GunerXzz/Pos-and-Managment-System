@@ -7,10 +7,12 @@ import { SaleReturnLine } from './entities/sale-return-line.entity';
 import { RefundRequest } from './entities/refund-request.entity';
 import { SalesService } from './sales.service';
 import { SalesController } from './sales.controller';
+import { RegistersModule } from '../registers/registers.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Sale, SaleLine, SaleReturn, SaleReturnLine, RefundRequest]),
+    RegistersModule,
   ],
   controllers: [SalesController],
   providers: [SalesService],

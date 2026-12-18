@@ -9,11 +9,16 @@
       :exchange-rate="exchangeRate"
       :sales-count="sales.length"
       :staff-name="currentUser?.name"
+      :is-register-enforced="isRegisterEnforced"
+      :is-register-open="isRegisterOpen"
+      :can-operate-register="canOperateRegister"
       @scan="handleScan"
       @toggle-sidebar="toggleSidebar"
       @open-rate-modal="openRateModal"
       @open-history="showHistory = true"
       @open-shortcuts="showShortcutsModal = true"
+      @open-register-modal="showCloseRegisterModal = false"
+      @close-register-modal="showCloseRegisterModal = true"
     />
 
     <div
@@ -185,6 +190,19 @@
       @reload-sale="editPastSale"
     />
 
+    <!-- DAILY REGISTER GATE (UN-DISMISSIBLE WHEN CLOSED) -->
+    <PosRegisterModal
+      :model-value="showRegisterGate"
+      mode="open"
+      :dismissible="false"
+    />
+
+    <!-- DAILY REGISTER CLOSE MODAL (BLIND CLOSE + SUMMARY) -->
+    <PosRegisterModal
+      v-model="showCloseRegisterModal"
+      mode="close"
+    />
+
     <!-- UNIVERSAL PRINT ENGINE (PRINT ONLY) -->
     <PosPrintEngine 
       :active-print-format="activePrintFormat"
@@ -209,6 +227,8 @@ import { useUiAlert } from '~/composables/useUiAlert'
 
 import { checkoutMayHaveSaved, checkoutTotals, parseCartQuantity, remainingCartStock } from '~/utils/saleWorkflow'
 import { printA5InvoiceIsolated } from '~/utils/invoicePrint'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
+import { useRegister } from '~/composables/useRegister'
 
 useHead({
   title: 'Atelier POS — Pidan Khmer Silk / ពិដានសូត្រខ្មែរ'
@@ -221,6 +241,23 @@ const {
   fetchExchangeRate, updateExchangeRate
 } = usePosState()
 const { showConfirm, showAlert } = useUiAlert()
+const { isFeatureEnabled } = usePlatformConfig()
+const {
+  isRegisterOpen,
+  isRegisterEnforced,
+  canOperateRegister,
+  registerLoaded,
+  fetchCurrentRegister
+} = useRegister()
+
+const showCloseRegisterModal = ref(false)
+const showRegisterGate = computed(() =>
+  isRegisterEnforced.value
+  && registerLoaded.value
+  && !isRegisterOpen.value
+  && !showCloseRegisterModal.value
+  && canOperateRegister.value
+)
 
 const PENDING_CHECKOUT_STORAGE_KEY = 'pidan_pending_checkouts_v1'
 const loadPersistedAttempts = () => {
@@ -568,6 +605,7 @@ onMounted(async () => {
   try {
     exchangeRate.value = await fetchExchangeRate()
   } catch {}
+  await fetchCurrentRegister().catch(() => null)
 })
 onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
 
@@ -592,9 +630,9 @@ const processCheckout = (printFormat, tender) => {
     global_discount_type: globalDiscountType.value,
     customer_name: form.customer_name.trim(),
     customer_phone: form.customer_phone.trim(),
-    order_type: form.sale_status_id === 2 ? 'tailoring' : 'direct',
-    pickup_date: form.pickup_date || undefined,
-    tailoring_note: form.tailoring_note || undefined,
+    order_type: (isFeatureEnabled('tailoring') && form.sale_status_id === 2) ? 'tailoring' : 'direct',
+    pickup_date: isFeatureEnabled('tailoring') ? (form.pickup_date || undefined) : undefined,
+    tailoring_note: isFeatureEnabled('tailoring') ? (form.tailoring_note || undefined) : undefined,
     exchange_rate: exchangeRate.value,
     expected_total_usd: cartTotal.value,
     ...tender
@@ -632,6 +670,9 @@ const submitCheckout = async (cashierId, attempt, wasRetry) => {
         if (product) item.price = product.price
       }
     }
+    if (error?.statusCode === 409 && String(error?.message || '').toLowerCase().includes('register')) {
+      await fetchCurrentRegister().catch(() => null)
+    }
     showTenderModal.value = false
     orderNotice.value = error?.message || 'Checkout could not be saved.'
     return
@@ -668,7 +709,10 @@ const submitCheckout = async (cashierId, attempt, wasRetry) => {
   resetOrder()
   activeCompletedInvoice.value = completedInvoice.value
   showReceiptModal.value = true
-  if (attempt.printFormat === 'a5') void triggerPrintA5()
+  if (attempt.printFormat === 'a5') {
+    if (isFeatureEnabled('a5_invoice')) void triggerPrintA5()
+    else void triggerPrintSlip()
+  }
   if (attempt.printFormat === '80mm') void triggerPrintSlip()
   void refreshCatalog().catch(() => showAlert(
     'The sale was saved. Reload the page to see current stock.', 'Stock Refresh Failed', 'warning'

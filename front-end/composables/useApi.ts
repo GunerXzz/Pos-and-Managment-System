@@ -21,7 +21,7 @@ export const useApi = () => {
       headers?: Record<string, string>
     } = {}
   ): Promise<T> => {
-    const isPublicAuth = /^\/auth\/(login|register|logout)(?:$|\?)/.test(path)
+    const isPublicAuth = /^\/(auth\/(login|register|logout)|platform\/config)(?:$|\?)/.test(path)
     const generation = sessionGeneration.value
     const checkSession = () => {
       if (!isPublicAuth && generation !== sessionGeneration.value) {

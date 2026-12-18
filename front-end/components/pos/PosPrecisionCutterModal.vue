@@ -13,8 +13,13 @@
       <div class="p-4 bg-atelier-paper/60 dark:bg-atelier-dark/60 border-b border-atelier-border dark:border-atelier-borderDark flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl overflow-hidden border border-atelier-border dark:border-atelier-borderDark bg-stone-100 dark:bg-atelier-dark flex items-center justify-center">
-            <img v-if="item.image" :src="item.image" :alt="item.name" class="w-full h-full object-cover" />
-            <div v-else class="w-5 h-5 rounded-full" :style="{ backgroundColor: item.colorCode || '#C5A059' }"></div>
+            <CommonProductImage
+              :src="item.image"
+              :alt="item.name"
+              :code="item.code"
+              :color-code="item.colorCode"
+              size="xs"
+            />
           </div>
           <div>
             <div class="text-[10px] font-mono font-bold text-atelier-gold uppercase">{{ item.code }}</div>

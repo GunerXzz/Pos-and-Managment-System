@@ -36,3 +36,7 @@ desktop.ini
 *.sql
 db-backup-*
 pgdata/
+
+# Uploaded product photo dumps (keep .gitkeep)
+back-end/uploads/products/*
+!back-end/uploads/products/.gitkeep

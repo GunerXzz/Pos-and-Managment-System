@@ -32,7 +32,10 @@ export class RolesGuard implements CanActivate {
     }
 
     const userRole = user.group.code as RoleCode;
-    if (!requiredRoles.includes(userRole)) {
+    const isAllowed =
+      requiredRoles.includes(userRole) ||
+      (userRole === 'PLATFORM_OWNER' && requiredRoles.includes('ADMIN'));
+    if (!isAllowed) {
       await this.auditService.log({
         actorId: user.id,
         userName: user.name,

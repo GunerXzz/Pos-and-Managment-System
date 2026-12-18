@@ -20,12 +20,14 @@ import {
 } from './dto/sales.dto';
 import { SessionGuard } from '../common/guards/session.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
+import { FeatureFlagGuard } from '../common/guards/feature-flag.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { RequireFeature } from '../common/decorators/require-feature.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { User } from '../users/entities/user.entity';
 
 @Controller()
-@UseGuards(SessionGuard, RolesGuard)
+@UseGuards(SessionGuard, RolesGuard, FeatureFlagGuard)
 export class SalesController {
   constructor(private readonly salesService: SalesService) {}
 
@@ -75,6 +77,7 @@ export class SalesController {
 
   @Post('sales/:id/exchange')
   @Roles('ADMIN', 'CASHIER')
+  @RequireFeature('returns_exchanges')
   createExchange(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: CreateExchangeDto,
@@ -86,6 +89,7 @@ export class SalesController {
 
   @Post('sales/:id/returns')
   @Roles('ADMIN', 'CASHIER')
+  @RequireFeature('returns_exchanges')
   createReturn(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: CreateReturnDto,
@@ -97,6 +101,7 @@ export class SalesController {
 
   @Post('sales/:id/refund-requests')
   @Roles('ADMIN', 'CASHIER')
+  @RequireFeature('returns_exchanges')
   requestRefund(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: CreateReturnDto,
@@ -108,6 +113,7 @@ export class SalesController {
 
   @Get('sales/:id/refund-requests')
   @Roles('ADMIN', 'CASHIER')
+  @RequireFeature('returns_exchanges')
   listRefundRequests(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() actor: User,
@@ -117,6 +123,7 @@ export class SalesController {
 
   @Post('refund-requests/:reqId/approve')
   @Roles('ADMIN')
+  @RequireFeature('returns_exchanges')
   approveRefundRequest(
     @Param('reqId', ParseIntPipe) reqId: number,
     @CurrentUser() actor: User,
@@ -126,6 +133,7 @@ export class SalesController {
 
   @Post('refund-requests/:reqId/reject')
   @Roles('ADMIN')
+  @RequireFeature('returns_exchanges')
   rejectRefundRequest(
     @Param('reqId', ParseIntPipe) reqId: number,
     @Body() dto: RejectRefundDto,
@@ -136,6 +144,7 @@ export class SalesController {
 
   @Post('refund-requests/:reqId/execute')
   @Roles('ADMIN', 'CASHIER')
+  @RequireFeature('returns_exchanges')
   executeRefundRequest(
     @Param('reqId', ParseIntPipe) reqId: number,
     @CurrentUser() actor: User,

@@ -73,6 +73,23 @@
 
     <!-- Right Utility Actions -->
     <div class="flex items-center gap-2 md:gap-3">
+      <!-- Daily Register Status Pill -->
+      <button
+        v-if="isRegisterEnforced && canOperateRegister"
+        type="button"
+        data-testid="pos-header-register-btn"
+        @click="isRegisterOpen ? $emit('closeRegisterModal') : $emit('openRegisterModal')"
+        :class="isRegisterOpen
+          ? 'border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:border-emerald-400'
+          : 'border-amber-200 dark:border-amber-800/80 bg-amber-50/90 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 hover:border-amber-400'"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition shadow-2xs cursor-pointer btn-press"
+        :title="isRegisterOpen ? 'Close Daily Register' : 'Open Daily Register'"
+      >
+        <span :class="isRegisterOpen ? 'bg-emerald-500' : 'bg-amber-500'" class="w-2 h-2 rounded-full shrink-0" />
+        <span class="hidden sm:inline">{{ isRegisterOpen ? 'Close Register' : 'Open Register' }}</span>
+        <span class="sm:hidden">{{ isRegisterOpen ? 'Close' : 'Open' }}</span>
+      </button>
+
       <!-- Fixed Exchange Rate Badge -->
       <div
         class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-atelier-border dark:border-atelier-borderDark bg-white dark:bg-atelier-card text-xs font-mono font-bold text-stone-700 dark:text-stone-300 shadow-2xs"
@@ -122,6 +139,9 @@ defineProps<{
   exchangeRate: number
   salesCount: number
   staffName?: string
+  isRegisterEnforced?: boolean
+  isRegisterOpen?: boolean
+  canOperateRegister?: boolean
 }>()
 
 defineEmits<{
@@ -131,6 +151,8 @@ defineEmits<{
   (e: 'openRateModal'): void
   (e: 'openHistory'): void
   (e: 'openShortcuts'): void
+  (e: 'openRegisterModal'): void
+  (e: 'closeRegisterModal'): void
 }>()
 
 const searchInputRef = ref<HTMLInputElement | null>(null)

@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
@@ -20,6 +21,8 @@ import { FIXED_EXCHANGE_RATE } from '../settings/settings.controller';
 import { FX_RATE, roundUSD, roundKHR } from '../common/currency-policy';
 import { User } from '../users/entities/user.entity';
 import { AuditService } from '../audit/audit.service';
+import { PlatformService } from '../platform/platform.service';
+import { RegistersService } from '../registers/registers.service';
 import { businessDateRange } from '../common/business-date-range';
 import {
   CreateExchangeDto,
@@ -57,6 +60,8 @@ export class SalesService {
     @InjectRepository(RefundRequest)
     private readonly refundReqRepo: Repository<RefundRequest>,
     private readonly auditService: AuditService,
+    @Optional() private readonly platformService?: PlatformService,
+    @Optional() private readonly registersService?: RegistersService,
   ) {}
 
   private assertCanAccessSale(sale: Sale, actor?: User) {
@@ -66,6 +71,34 @@ export class SalesService {
   }
 
   async createSale(dto: CreateSaleDto, actor: User, headerIdemKey?: string) {
+    if (this.registersService) {
+      const registerEnabled = this.platformService
+        ? await this.platformService.isFeatureEnabled('pos_register')
+        : true;
+      if (registerEnabled) {
+        const openShift = await this.registersService.getOpenShift();
+        if (!openShift) {
+          throw new ConflictException({
+            statusCode: 409,
+            code: 'REGISTER_CLOSED',
+            message: 'Open the daily cash register before completing a sale.',
+          });
+        }
+      }
+    }
+
+    if (dto.order_type === 'tailoring' && this.platformService) {
+      const tailoringEnabled = await this.platformService.isFeatureEnabled('tailoring');
+      if (!tailoringEnabled) {
+        throw new ForbiddenException({
+          statusCode: 403,
+          code: 'FEATURE_DISABLED',
+          feature: 'tailoring',
+          message: 'Module "tailoring" is not enabled on your plan.',
+        });
+      }
+    }
+
     const idempotencyKey = (dto.idempotency_key || headerIdemKey || '').trim() || null;
     const paymentMethod = dto.payment_method || 'cash';
     const payloadHash = createHash('sha256')

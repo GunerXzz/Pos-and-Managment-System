@@ -7,39 +7,39 @@ export const useGlobalSearch = () => {
   const placeholder = computed(() => {
     const path = route.path
     if (path === '/dashboard' || path === '/') {
-      return 'Search metrics, fabrics, quick actions...'
+      return 'Search metrics, SKUs...'
     }
     if (path.startsWith('/inventory')) {
-      return 'Search fabrics, SKU, color or silk patterns...'
+      return 'Search fabrics, SKU...'
     }
     if (path.startsWith('/sales')) {
-      return 'Search invoices, customers, receipts...'
+      return 'Search invoices, clients...'
     }
     if (path.startsWith('/reports')) {
-      return 'Search sales reports, revenue, analytics...'
+      return 'Search reports...'
     }
     if (path.startsWith('/users')) {
-      return 'Search staff members, cashiers, roles...'
+      return 'Search staff, roles...'
     }
     if (path.startsWith('/groups')) {
-      return 'Search permission groups & roles...'
+      return 'Search role groups...'
     }
     if (path.startsWith('/activity-logs')) {
-      return 'Search audit logs, actions, dates...'
+      return 'Search audit logs...'
     }
     if (path.startsWith('/categories')) {
-      return 'Search silk & fabric categories...'
+      return 'Search categories...'
     }
     if (path.startsWith('/colors')) {
-      return 'Search silk color palette swatches & codes...'
+      return 'Search colors, hex...'
     }
     if (path.startsWith('/units')) {
-      return 'Search measurement units (meter, kben...)...'
+      return 'Search units...'
     }
     if (path.startsWith('/adjustments')) {
-      return 'Search stock adjustments & notes...'
+      return 'Search adjustments...'
     }
-    return 'Search fabrics, invoices, customers...'
+    return 'Search fabrics, invoices...'
   })
 
   const clear = () => {

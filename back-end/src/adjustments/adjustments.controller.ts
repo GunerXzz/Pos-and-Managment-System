@@ -12,12 +12,15 @@ import { AdjustmentsService } from './adjustments.service';
 import { CreateAdjustmentDto } from './dto/adjustments.dto';
 import { SessionGuard } from '../common/guards/session.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
+import { FeatureFlagGuard } from '../common/guards/feature-flag.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { RequireFeature } from '../common/decorators/require-feature.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { User } from '../users/entities/user.entity';
 
 @Controller('adjustments')
-@UseGuards(SessionGuard, RolesGuard)
+@UseGuards(SessionGuard, RolesGuard, FeatureFlagGuard)
+@RequireFeature('adjustments')
 export class AdjustmentsController {
   constructor(private readonly adjustmentsService: AdjustmentsService) {}
 

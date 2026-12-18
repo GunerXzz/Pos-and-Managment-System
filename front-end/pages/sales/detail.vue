@@ -13,10 +13,10 @@
         </NuxtLink>
         <div>
           <h1 class="text-xl md:text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-            Invoice #{{ sale?.reference_no || (loadingSale ? 'Loading?' : loadError || 'Not found') }}
+            Invoice #{{ sale?.reference_no || (loadingSale ? 'Loading...' : loadError || 'Not found') }}
           </h1>
           <p class="text-xs md:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-            Date: {{ sale?.date || '-' }} | Time: {{ sale?.time || '-' }}
+            Date: {{ sale?.date || '-' }} | Time: {{ displaySaleTime }}
           </p>
         </div>
       </div>
@@ -24,6 +24,7 @@
         <!-- View Mode Switcher -->
         <div class="flex bg-stone-200/60 dark:bg-stone-800/80 p-0.5 rounded-xl text-xs font-medium">
           <button 
+            v-if="isFeatureEnabled('a5_invoice')"
             type="button" 
             @click="activeViewTab = 'a5'"
             :class="activeViewTab === 'a5' ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-xs font-bold' : 'text-stone-600 dark:text-stone-400 hover:text-stone-900'"
@@ -50,6 +51,7 @@
         </div>
 
         <button 
+          v-if="isFeatureEnabled('a5_invoice')"
           @click="triggerPrint('a5')" 
           class="flex-1 md:flex-none bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-800 px-4 py-2 rounded-xl font-medium shadow-sm hover:bg-stone-50 dark:hover:bg-stone-800 transition whitespace-nowrap cursor-pointer flex items-center justify-center gap-2 text-xs"
         >
@@ -68,7 +70,7 @@
           <span>Print 80mm</span>
         </button>
         <button
-          v-if="canManageSales && sale.invoice_status !== 'RETURN' && !(sale.returned_total > 0)"
+          v-if="canManageSales && isFeatureEnabled('returns_exchanges') && sale.invoice_status !== 'RETURN' && !(sale.returned_total > 0)"
           @click="openExchangeModal"
           class="flex-1 md:flex-none bg-[#8B263E] hover:bg-[#721F32] text-white px-4 py-2 rounded-xl font-medium shadow-sm transition whitespace-nowrap text-xs cursor-pointer"
         >
@@ -81,7 +83,7 @@
     <div v-if="sale" class="print:hidden space-y-6">
       
       <!-- TAB 1: A5 PAPER INVOICE PREVIEW -->
-      <div v-if="activeViewTab === 'a5'" class="flex justify-center p-2 md:p-6 bg-stone-200/50 dark:bg-black/40 rounded-3xl border border-stone-200/80 dark:border-stone-800/80 overflow-x-auto shadow-inner">
+      <div v-if="activeViewTab === 'a5' && isFeatureEnabled('a5_invoice')" class="flex justify-center p-2 md:p-6 bg-stone-200/50 dark:bg-black/40 rounded-3xl border border-stone-200/80 dark:border-stone-800/80 overflow-x-auto shadow-inner">
         <div class="shadow-2xl rounded-2xl overflow-hidden border border-stone-300 dark:border-stone-700 bg-white">
           <InvoiceA5Invoice 
             :invoice-data="sale" 
@@ -401,6 +403,7 @@ import { canSubmitCashTender, checkoutTotals, roundUSD } from '~/utils/saleWorkf
 import { useRoute, useRouter } from 'vue-router'
 import { usePosState } from '~/composables/usePosState'
 import { useStoreBranding } from '~/composables/useStoreBranding'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 import { printA5InvoiceIsolated } from '~/utils/invoicePrint'
 
 const route = useRoute()
@@ -412,10 +415,35 @@ const {
 } = usePosState()
 const { showAlert } = useUiAlert()
 const { storeNameEn, storeNameKm, storeAddress, storePhone } = useStoreBranding()
+const { isFeatureEnabled } = usePlatformConfig()
 
-const canManageSales = computed(() => ['ADMIN', 'CASHIER'].includes(currentUser.value?.role))
-const isAdmin = computed(() => currentUser.value?.role === 'ADMIN')
-const activeViewTab = ref('a5')
+const canManageSales = computed(() => ['ADMIN', 'CASHIER', 'PLATFORM_OWNER'].includes(currentUser.value?.role))
+const isAdmin = computed(() => ['ADMIN', 'PLATFORM_OWNER'].includes(currentUser.value?.role))
+const activeViewTab = ref(
+  route.query.action === 'return'
+    ? 'breakdown'
+    : (isFeatureEnabled('a5_invoice') ? 'a5' : '80mm')
+)
+watch(() => isFeatureEnabled('a5_invoice'), (enabled) => {
+  if (!enabled && activeViewTab.value === 'a5') {
+    activeViewTab.value = '80mm'
+  }
+})
+const displaySaleTime = computed(() => {
+  if (sale.value?.time) return sale.value.time
+  const iso = sale.value?.createdAt || sale.value?.created_at
+  if (!iso) return '-'
+  try {
+    return new Date(iso).toLocaleTimeString('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: 'Asia/Phnom_Penh'
+    })
+  } catch {
+    return '-'
+  }
+})
 const saleId = computed(() => route.query.id)
 const loadedSale = ref(null)
 const refundRequests = ref([])

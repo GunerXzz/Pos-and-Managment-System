@@ -18,6 +18,7 @@ export interface StoreIdentityConfig {
   tagline: string | null
   businessType: string
   logo: string
+  invoiceLogo?: string
   compactLogo?: string
   favicon: string
 }
@@ -98,12 +99,13 @@ export const storeConfig: MasterStoreConfig = {
     tagline: null,
     businessType: 'Boutique Khmer Silk & Haute Textiles',
     logo: '/brands/pidan-khmer-silk/logo.png',
+    invoiceLogo: '/brands/pidan-khmer-silk/invoice-logo.png',
     favicon: '/favicon.ico'
   },
 
   contact: {
-    phone: '089616363',
-    addressKm: 'បុរីវិមានភ្នំពេញ អគារ215D ជាន់ទី1 ផ្លូវ777 ភូមិខ1 សង្កាត់ច្រាំងចំរេះទី1 ខណ្ឌឫស្សីកែវ រាជធានីភ្នំពេញ.',
+    phone: '089 616 363',
+    addressKm: 'បុរីវិមានភ្នំពេញថ្មី អាគារ215D, ផ្លូវ777, សង្កាត់ច្រាំងចំរេះទី2, ខណ្ឌឫស្សីកែវ',
     addressEn: null, // Strict: No invented translation without approved source
     email: null,
     website: null,
@@ -141,8 +143,16 @@ export const storeConfig: MasterStoreConfig = {
     showSellerSignature: true,
     footerNote: null,
     paymentQrCodes: [
-      // Approved payment QR codes will be listed here when verified merchant assets are provided.
-      // Strict security: No unverified QR codes or arbitrary URLs constructed from account numbers.
+      {
+        id: 'aba-pay-khr',
+        labelKm: 'ស្កេនដើម្បីទូទាត់ប្រាក់',
+        labelEn: 'SCAN FOR PAYMENT',
+        accountNumber: '168 388 886',
+        accountName: 'PIDAN KHMER SILK',
+        provider: 'ABA PAY',
+        qrAssetUrl: '/brands/pidan-khmer-silk/aba-qr.png',
+        isVerified: true
+      }
     ]
   },
 

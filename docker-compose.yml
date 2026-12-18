@@ -43,6 +43,8 @@ services:
       TRUST_PROXY: ${TRUST_PROXY:-false}
     ports:
       - "127.0.0.1:4000:4000"
+    volumes:
+      - ./back-end/uploads:/app/uploads:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/api/v1/health || exit 1"]
       interval: 10s

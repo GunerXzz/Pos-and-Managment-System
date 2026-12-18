@@ -74,9 +74,24 @@ export function printA5InvoiceIsolated(
       }
 
       const ready = () => document.querySelector('[data-invoice-ready]')
+      const waitForImages = async () => {
+        const imgs = Array.from(document.querySelectorAll('img'))
+        await Promise.all(
+          imgs.map((img) => {
+            if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+            return new Promise<void>((res) => {
+              const done = () => res()
+              img.addEventListener('load', done, { once: true })
+              img.addEventListener('error', done, { once: true })
+              setTimeout(done, 2500)
+            })
+          })
+        )
+      }
       const print = async () => {
         try {
           await document.fonts.ready
+          await waitForImages()
           if (finished) return
           frameWindow.focus()
           frameWindow.print()

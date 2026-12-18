@@ -58,7 +58,7 @@
         </button>
 
         <!-- Fulfillment Selector -->
-        <div class="flex rounded-xl border border-atelier-border dark:border-atelier-borderDark p-0.5 bg-stone-100 dark:bg-atelier-dark text-xs font-semibold">
+        <div v-if="isFeatureEnabled('tailoring')" class="flex rounded-xl border border-atelier-border dark:border-atelier-borderDark p-0.5 bg-stone-100 dark:bg-atelier-dark text-xs font-semibold">
           <button 
             type="button"
             @click="checkoutForm.sale_status_id = 1"
@@ -85,7 +85,7 @@
       </div>
 
       <!-- Optional Tailoring Deadline Note -->
-      <div v-if="checkoutForm.sale_status_id === 2" class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs space-y-2 animate-fade-in">
+      <div v-if="isFeatureEnabled('tailoring') && checkoutForm.sale_status_id === 2" class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs space-y-2 animate-fade-in">
         <div class="flex items-center justify-between">
           <span class="font-bold text-amber-900 dark:text-amber-200 text-[11px]">Tailoring / Pickup Details:</span>
           <span class="text-[10px] text-stone-400">Pending Handover</span>
@@ -135,8 +135,13 @@
         <div class="flex items-start gap-2.5">
           <!-- Swatch Indicator -->
           <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-atelier-border dark:border-atelier-borderDark flex items-center justify-center bg-stone-100 dark:bg-atelier-dark">
-            <img v-if="cartItem.image" :src="cartItem.image" :alt="cartItem.name" class="w-full h-full object-cover" />
-            <div v-else class="w-5 h-5 rounded-full border border-black/10" :style="{ backgroundColor: cartItem.colorCode || '#C5A059' }"></div>
+            <CommonProductImage
+              :src="cartItem.image"
+              :alt="cartItem.name"
+              :code="cartItem.code"
+              :color-code="cartItem.colorCode"
+              size="xs"
+            />
           </div>
 
           <div class="grow min-w-0">
@@ -367,6 +372,9 @@
 
 <script setup lang="ts">
 import { checkoutLineAmounts } from '~/utils/saleWorkflow'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
+
+const { isFeatureEnabled } = usePlatformConfig()
 
 defineProps<{
   cart: any[]

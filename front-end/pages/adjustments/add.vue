@@ -1,5 +1,6 @@
 <template>
-  <div class="p-4 md:p-8 min-h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-800 dark:text-stone-200">
+  <CommonModuleLocked v-if="!isFeatureEnabled('adjustments')" module-name="Stock Adjustments" />
+  <div v-else class="p-4 md:p-8 min-h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-800 dark:text-stone-200">
     <div class="flex items-center justify-between mb-6 pb-4 border-b border-stone-200/80 dark:border-stone-800">
       <div class="flex items-center gap-3">
         <NuxtLink 
@@ -106,9 +107,11 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePosState } from '~/composables/usePosState'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 
 const router = useRouter()
 const { products, addAdjustment, refreshCatalog } = usePosState()
+const { isFeatureEnabled } = usePlatformConfig()
 const { showAlert } = useUiAlert()
 
 const saving = ref(false)

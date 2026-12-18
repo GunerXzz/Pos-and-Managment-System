@@ -1,5 +1,6 @@
 <template>
-  <div class="p-4 md:p-8 min-h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-800 dark:text-stone-200 space-y-6">
+  <CommonModuleLocked v-if="!isFeatureEnabled('reports')" module-name="Reports & CSV Exports" />
+  <div v-else class="p-4 md:p-8 min-h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-800 dark:text-stone-200 space-y-6">
     <!-- Header with Action -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200/80 dark:border-stone-800">
       <div>
@@ -21,6 +22,26 @@
           </svg>
           <span>{{ $t('actions.generate_report') }}</span>
         </button>
+      </div>
+    </div>
+
+    <!-- Live Analytics Summary Strip (All-Time Store Snapshot) -->
+    <div v-if="analytics" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/70 dark:border-stone-800/80 p-4 shadow-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">All-Time Active Sales</p>
+        <p class="text-xl font-black font-mono tabular-nums text-stone-900 dark:text-white mt-1">${{ Number(analytics.net_revenue || 0).toFixed(2) }}</p>
+      </div>
+      <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/70 dark:border-stone-800/80 p-4 shadow-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Actual Collections</p>
+        <p class="text-xl font-black font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">${{ Number(analytics.actual_collections_usd || 0).toFixed(2) }}</p>
+      </div>
+      <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/70 dark:border-stone-800/80 p-4 shadow-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Gross Profit</p>
+        <p class="text-xl font-black font-mono tabular-nums text-[#C5A059] mt-1">${{ Number(analytics.margin || 0).toFixed(2) }}</p>
+      </div>
+      <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/70 dark:border-stone-800/80 p-4 shadow-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Active Invoices</p>
+        <p class="text-xl font-black font-mono tabular-nums text-stone-900 dark:text-white mt-1">{{ analytics.sales_count || 0 }}</p>
       </div>
     </div>
 
@@ -54,7 +75,7 @@
           <tbody class="divide-y divide-stone-100 dark:divide-stone-800/60 text-sm">
             <tr v-if="loading || loadError || !reports.length">
               <td colspan="5" class="p-5 text-center text-stone-500">
-                {{ loading ? 'Loading reports?' : loadError || 'No saved reports yet.' }}
+                {{ loading ? 'Loading reports...' : loadError || 'No saved reports yet.' }}
                 <button v-if="loadError" type="button" class="ml-2 underline" @click="loadReports">Retry</button>
               </td>
             </tr>
@@ -181,12 +202,15 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useApi } from '~/composables/useApi'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 
 const api = useApi()
+const { isFeatureEnabled } = usePlatformConfig()
 const { showAlert } = useUiAlert()
 const showGenerateModal = ref(false)
 const generateForm = ref({ type_id: '', start_date: '', end_date: '' })
 const reports = ref([])
+const analytics = ref(null)
 const loading = ref(true)
 const loadError = ref('')
 const isGenerating = ref(false)
@@ -206,7 +230,12 @@ async function loadReports() {
   loading.value = true
   loadError.value = ''
   try {
-    reports.value = await api.get('/reports/exports')
+    const [exportsRes, dashRes] = await Promise.all([
+      api.get('/reports/exports'),
+      api.get('/reports/dashboard').catch(() => null)
+    ])
+    reports.value = exportsRes
+    analytics.value = dashRes
   } catch (error) {
     loadError.value = error?.message || 'Could not load report history.'
   } finally {
@@ -214,7 +243,11 @@ async function loadReports() {
   }
 }
 
-onMounted(loadReports)
+onMounted(() => {
+  if (isFeatureEnabled('reports')) {
+    void loadReports()
+  }
+})
 
 function downloadCSV(filename, content) {
   const url = URL.createObjectURL(new Blob(['\uFEFF', content], { type: 'text/csv;charset=utf-8;' }))

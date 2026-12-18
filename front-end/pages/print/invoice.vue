@@ -27,7 +27,7 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <div class="inline-flex rounded-xl p-0.5 bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-bold">
+        <div v-if="isFeatureEnabled('a5_invoice')" class="inline-flex rounded-xl p-0.5 bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-bold">
           <button
             type="button"
             @click="activeFormat = 'a5'"
@@ -62,7 +62,9 @@
     <main class="flex-1 flex items-center justify-center p-4 sm:p-8 print:p-0">
       <div 
         v-if="targetInvoice" data-invoice-ready
-        class="bg-white shadow-2xl print:shadow-none rounded-xl print:rounded-none overflow-hidden border border-stone-300 dark:border-stone-800 print:border-none"
+        :class="activeFormat === '80mm'
+          ? 'bg-white shadow-2xl print:shadow-none rounded-xl print:rounded-none overflow-hidden border border-stone-300 dark:border-stone-800 print:border-none'
+          : ''"
       >
         <InvoiceThermal80mmReceipt
           v-if="activeFormat === '80mm'"
@@ -96,6 +98,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePosState } from '~/composables/usePosState'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 
 // CRITICAL ARCHITECTURAL BOUNDARY:
 // Disable layout so NO sidebar, topbar, dashboard, or background app elements are loaded!
@@ -110,11 +113,17 @@ useHead({
 const route = useRoute()
 const router = useRouter()
 const { fetchSale, lookupSale, storeSettings, recordInvoicePrint } = usePosState()
+const { isFeatureEnabled } = usePlatformConfig()
 
 const exchangeRate = computed(() => storeSettings.value?.exchangeRate || 4100)
-const activeFormat = ref<'a5' | '80mm'>(route.query.format === '80mm' ? '80mm' : 'a5')
+const activeFormat = ref<'a5' | '80mm'>(
+  (!isFeatureEnabled('a5_invoice') || route.query.format === '80mm') ? '80mm' : 'a5'
+)
 watch(() => route.query.format, (fmt) => {
-  activeFormat.value = fmt === '80mm' ? '80mm' : 'a5'
+  activeFormat.value = (!isFeatureEnabled('a5_invoice') || fmt === '80mm') ? '80mm' : 'a5'
+})
+watch(() => isFeatureEnabled('a5_invoice'), (enabled) => {
+  if (!enabled) activeFormat.value = '80mm'
 })
 
 const targetInvoice = ref<Awaited<ReturnType<typeof fetchSale>> | null>(null)
@@ -168,11 +177,12 @@ const triggerPrint = () => {
 @media print {
   @page a5-invoice {
     size: 148mm 210mm;
-    margin: 4mm 6mm;
+    margin: 0;
   }
 
   .invoice-print-page {
     page: a5-invoice;
+    -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 }

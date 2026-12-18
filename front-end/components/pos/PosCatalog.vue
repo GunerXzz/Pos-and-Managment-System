@@ -108,9 +108,10 @@
       </div>
 
       <!-- Product Grid -->
-      <div v-else class="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2.5 sm:gap-3.5 pb-4">
+      <div v-else class="space-y-4 pb-4">
+        <div class="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2.5 sm:gap-3.5">
         <div 
-          v-for="item in filteredProducts" 
+          v-for="item in visibleProducts" 
           :key="item.id"
           class="group bg-white dark:bg-atelier-card rounded-2xl border border-atelier-border dark:border-atelier-borderDark hover:border-atelier-gold dark:hover:border-atelier-gold transition-all duration-300 shadow-2xs card-hover hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] flex flex-col overflow-hidden relative cursor-pointer"
         >
@@ -136,29 +137,16 @@
             :aria-label="'Custom cut or view ' + item.name"
             class="aspect-[4/3] w-full bg-stone-100 dark:bg-atelier-dark overflow-hidden relative cursor-pointer focus:outline-none focus:ring-2 focus:ring-atelier-gold"
           >
-            <!-- Render Product Image if available -->
-            <img 
-              v-if="item.image" 
-              :src="item.image" 
-              :alt="item.name" 
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" 
+            <!-- Smart Product Image with Zero-404 Silk Swatch Fallback -->
+            <CommonProductImage
+              :src="item.image"
+              :alt="item.name"
+              :code="item.code"
+              :color-code="item.colorCode"
+              :color-name="item.colorName"
+              size="md"
+              img-class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
             />
-            <!-- Elegant Silk Swatch Texture Fallback when image is empty -->
-            <div 
-              v-else 
-              class="w-full h-full flex items-center justify-center relative group-hover:scale-105 transition-transform duration-500"
-              :style="{ backgroundColor: item.colorCode ? `${item.colorCode}18` : '#FAF7F2' }"
-            >
-              <div 
-                class="w-12 h-12 rounded-full border-2 border-white/80 dark:border-white/20 shadow-sm flex items-center justify-center transition-transform group-hover:scale-110"
-                :style="{ backgroundColor: item.colorCode || '#C5A059' }"
-              >
-                <!-- Silk Weave / Spool Icon -->
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white drop-shadow-xs" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-                </svg>
-              </div>
-            </div>
             
             <!-- Prominent Code / SKU Badge (Top Right) -->
             <div class="absolute top-2 right-2 bg-stone-950/80 backdrop-blur-md text-[10px] font-mono font-bold px-2 py-0.5 rounded-md text-white z-10 shadow-2xs border border-white/10">
@@ -281,6 +269,34 @@
 
           </div>
         </div>
+        </div>
+
+        <!-- Pagination / Load More Footer for Large Catalogs (690+ SKUs) -->
+        <div
+          v-if="filteredProducts.length > visibleCount"
+          class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2 px-1 text-xs text-stone-500 dark:text-stone-400"
+        >
+          <span>
+            Showing <strong class="text-stone-800 dark:text-stone-200 font-mono">{{ visibleProducts.length }}</strong>
+            of <strong class="text-stone-800 dark:text-stone-200 font-mono">{{ filteredProducts.length }}</strong> fabrics
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              @click="visibleCount += 48"
+              class="px-4 py-1.5 rounded-xl bg-white dark:bg-atelier-card border border-atelier-border dark:border-atelier-borderDark hover:border-atelier-gold text-stone-800 dark:text-stone-200 font-bold transition cursor-pointer btn-press"
+            >
+              Load More (+{{ Math.min(48, filteredProducts.length - visibleCount) }})
+            </button>
+            <button
+              type="button"
+              @click="visibleCount = filteredProducts.length"
+              class="px-3 py-1.5 rounded-xl text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 font-medium transition cursor-pointer"
+            >
+              Show All
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -310,6 +326,8 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+
 const props = defineProps<{
   products: any[]
   categories: any[]
@@ -334,6 +352,17 @@ defineEmits<{
   (e: 'addCut', item: any, len: number): void
   (e: 'goToCart'): void
 }>()
+
+const visibleCount = ref(48)
+
+watch(
+  () => [props.searchQuery, props.activeCategory, props.activeColorFilter, props.filteredProducts.length],
+  () => {
+    visibleCount.value = 48
+  }
+)
+
+const visibleProducts = computed(() => props.filteredProducts.slice(0, visibleCount.value))
 
 const getCategoryProductCount = (catId: number) => {
   return props.products.filter(p => p.category_id === catId).length

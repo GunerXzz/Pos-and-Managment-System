@@ -13,13 +13,13 @@
       </div>
 
       <!-- PERIOD SELECTOR PILL & OPEN POS -->
-      <div class="flex items-center gap-2">
-        <div class="relative dashboard-dropdown-container">
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+        <div class="relative dashboard-dropdown-container shrink-0">
           <button
             type="button"
             @click.stop="isPeriodDropdownOpen = !isPeriodDropdownOpen"
             :class="isPeriodDropdownOpen ? 'border-[#C5A059] ring-2 ring-[#C5A059]/30' : ''"
-            class="bg-white dark:bg-[#1C181C] text-stone-800 dark:text-stone-200 border border-stone-200/80 dark:border-stone-800 rounded-full pl-5 pr-4 py-2.5 text-xs md:text-sm font-bold shadow-xs hover:border-stone-400 dark:hover:border-stone-600 transition-all btn-press cursor-pointer flex items-center gap-2.5"
+            class="bg-white dark:bg-[#1C181C] text-stone-800 dark:text-stone-200 border border-stone-200/80 dark:border-stone-800 rounded-full pl-4 pr-3.5 py-2.5 text-xs md:text-sm font-bold shadow-xs hover:border-stone-400 dark:hover:border-stone-600 transition-all btn-press cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
             aria-label="Select reporting period"
           >
             <span>{{ currentPeriodLabel }}</span>
@@ -61,15 +61,55 @@
           </Transition>
         </div>
 
-        <NuxtLink
-          to="/pos"
-          class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A1A24] hover:bg-[#94222E] text-white rounded-full text-xs md:text-sm font-bold shadow-md hover:shadow-lg transition-all btn-press"
+        <!-- REGISTER STATUS ACTION PILL (Directly to the left of Open POS) -->
+        <button
+          v-if="isRegisterEnforced && canOperateRegister"
+          type="button"
+          data-testid="dashboard-register-pill"
+          @click="openRegisterActionPill"
+          :class="isRegisterOpen
+            ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/80 hover:border-emerald-400 dark:hover:border-emerald-600'
+            : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800/80 hover:border-amber-400 dark:hover:border-amber-600'"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border text-xs md:text-sm font-bold shadow-xs transition-all btn-press cursor-pointer whitespace-nowrap shrink-0"
+          :title="isRegisterOpen ? 'Close daily cash register' : 'Open daily cash register'"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <span
+            :class="isRegisterOpen ? 'bg-emerald-500' : 'bg-amber-500'"
+            class="w-2 h-2 rounded-full shrink-0"
+          />
+          <span>{{ isRegisterOpen ? 'Register Open · Close' : 'Register Closed · Open' }}</span>
+        </button>
+
+        <button
+          type="button"
+          data-testid="dashboard-open-pos-btn"
+          @click="handleOpenPosClick"
+          class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A1A24] hover:bg-[#94222E] text-white rounded-full text-xs md:text-sm font-bold shadow-md hover:shadow-lg transition-all btn-press cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <svg
+            v-if="isRegisterEnforced && !isRegisterOpen && canOperateRegister"
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-4 w-4 text-[#E6C98A]"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2.2"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <svg
+            v-else
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           <span>Open POS</span>
-        </NuxtLink>
+        </button>
       </div>
     </div>
 
@@ -258,24 +298,24 @@
             </NuxtLink>
           </div>
 
-          <table v-else class="w-full text-left border-collapse min-w-[620px]">
+          <table v-else class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b border-stone-100 dark:border-stone-800/60 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                <th class="pb-3.5 font-bold">Reference</th>
-                <th class="pb-3.5 font-bold">Customer</th>
-                <th class="pb-3.5 font-bold">Date & Time</th>
-                <th class="pb-3.5 font-bold">Status</th>
-                <th class="pb-3.5 font-bold text-right">Total</th>
+                <th class="pb-3 pr-2 font-bold">Reference</th>
+                <th class="pb-3 pr-2 font-bold">Customer</th>
+                <th class="pb-3 pr-2 font-bold">Date</th>
+                <th class="pb-3 pr-2 font-bold">Status</th>
+                <th class="pb-3 font-bold text-right">Total</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-stone-100/80 dark:divide-stone-800/50 text-xs md:text-sm">
+            <tbody class="divide-y divide-stone-100/80 dark:divide-stone-800/50 text-xs">
               <tr
                 v-for="sale in recentSales"
                 :key="sale.id"
                 class="hover:bg-stone-50/70 dark:hover:bg-stone-800/30 transition-colors group cursor-pointer"
-                @click="navigateTo('/sales')"
+                @click="navigateTo('/sales/detail?id=' + sale.id)"
               >
-                <td class="py-4 pr-4 font-mono font-bold text-[#7A1A24] dark:text-[#E6C98A]">
+                <td class="py-3.5 pr-2 font-mono font-bold text-[#7A1A24] dark:text-[#E6C98A] whitespace-nowrap">
                   {{ sale.reference_no }}
                 </td>
 
@@ -335,7 +375,7 @@
           </div>
           <span 
             :class="lowStockProducts.length === 0 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'"
-            class="px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 font-mono"
+            class="px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 font-mono whitespace-nowrap shrink-0"
           >
             <span class="w-1.5 h-1.5 rounded-full" :class="lowStockProducts.length === 0 ? 'bg-emerald-500' : 'bg-rose-500'"></span>
             {{ stockHealthPercent }}% Optimal
@@ -492,6 +532,12 @@
 
     </div>
 
+    <PosRegisterModal
+      v-model="showRegisterModal"
+      :mode="registerModalMode"
+      @opened="handleRegisterOpened"
+    />
+
   </div>
 </template>
 
@@ -500,6 +546,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import Decimal from 'decimal.js'
 import { useApi } from '~/composables/useApi'
 import { usePosState } from '~/composables/usePosState'
+import { useRegister } from '~/composables/useRegister'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -560,7 +607,35 @@ onUnmounted(() => {
 })
 
 const { products, sales } = usePosState()
+const { isRegisterOpen, isRegisterEnforced, canOperateRegister } = useRegister()
 const api = useApi()
+
+const showRegisterModal = ref(false)
+const registerModalMode = ref('open')
+const redirectToPosAfterOpen = ref(false)
+
+const openRegisterActionPill = () => {
+  redirectToPosAfterOpen.value = false
+  registerModalMode.value = isRegisterOpen.value ? 'close' : 'open'
+  showRegisterModal.value = true
+}
+
+const handleOpenPosClick = () => {
+  if (isRegisterEnforced.value && !isRegisterOpen.value && canOperateRegister.value) {
+    redirectToPosAfterOpen.value = true
+    registerModalMode.value = 'open'
+    showRegisterModal.value = true
+    return
+  }
+  navigateTo('/pos')
+}
+
+const handleRegisterOpened = () => {
+  if (redirectToPosAfterOpen.value) {
+    redirectToPosAfterOpen.value = false
+    navigateTo('/pos')
+  }
+}
 
 const businessDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Phnom_Penh' })
 const today = businessDate.format(new Date())

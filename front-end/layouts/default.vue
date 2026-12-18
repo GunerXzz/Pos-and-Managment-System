@@ -82,16 +82,16 @@
             class="w-10 h-10 rounded-full bg-white dark:bg-[#1C181C] border border-stone-200/80 dark:border-stone-800 shadow-xs flex items-center justify-center text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition-all btn-press cursor-pointer"
             aria-label="Toggle dark mode"
           >
-            <svg v-if="colorMode.preference === 'dark'" xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 text-[#E6C98A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg v-if="colorMode.value === 'dark'" xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 text-[#E6C98A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
-            <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 text-stone-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 text-stone-700 dark:text-stone-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
           </button>
 
           <!-- LANGUAGE SELECTOR PILL & CUSTOM ANIMATED DROPDOWN -->
-          <div class="relative header-dropdown-container hidden md:block">
+          <div v-if="isFeatureEnabled('multi_language')" class="relative header-dropdown-container hidden md:block">
             <button
               type="button"
               @click.stop="toggleLang"
@@ -254,7 +254,7 @@
                     <span>Inventory Catalog</span>
                   </NuxtLink>
                   <NuxtLink
-                    v-if="currentUser.role === 'ADMIN'"
+                    v-if="isAdminOrOwner && isFeatureEnabled('activity_logs')"
                     to="/activity-logs"
                     @click="isProfileOpen = false"
                     class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800/70 font-semibold text-stone-700 dark:text-stone-200 transition"
@@ -263,13 +263,22 @@
                     <span>Audit & Activity Logs</span>
                   </NuxtLink>
                   <NuxtLink
-                    v-if="currentUser.role === 'ADMIN'"
+                    v-if="isAdminOrOwner && isFeatureEnabled('users_roles')"
                     to="/users"
                     @click="isProfileOpen = false"
                     class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800/70 font-semibold text-stone-700 dark:text-stone-200 transition"
                   >
                     <span>👥</span>
                     <span>Staff & Cashier Accounts</span>
+                  </NuxtLink>
+                  <NuxtLink
+                    v-if="isPlatformOwner"
+                    to="/platform-admin"
+                    @click="isProfileOpen = false"
+                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800/70 font-semibold text-[#8B263E] dark:text-[#C5A059] transition"
+                  >
+                    <span>⚙️</span>
+                    <span>Platform Control</span>
                   </NuxtLink>
                 </div>
 
@@ -298,7 +307,7 @@
           <p>{{ workspaceError }}</p>
           <button type="button" class="mt-2 underline" @click="loadWorkspace">Retry</button>
         </div>
-        <div v-else-if="!workspaceReady || !currentUser || loadingStaff" role="status" class="p-6">Loading store data?</div>
+        <div v-else-if="!workspaceReady || !currentUser || loadingStaff" role="status" class="p-6 text-sm text-stone-500 dark:text-stone-400">Loading store data...</div>
         <div v-else-if="accessDenied" role="alert" class="p-6">Your staff role cannot open this page.</div>
         <slot v-else />
       </div>
@@ -312,6 +321,9 @@ import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 const route = useRoute()
 const router = useRouter()
 const { fetchMe, refreshCatalog, refreshSales, refreshAdjustments, refreshUsers, logout, currentUser } = usePosState()
+const { loadPlatformConfig, isFeatureEnabled, isPlatformOwner } = usePlatformConfig()
+const { fetchCurrentRegister } = useRegister()
+const isAdminOrOwner = computed(() => ['ADMIN', 'PLATFORM_OWNER'].includes(currentUser.value?.role || ''))
 const staffInitials = computed(() => currentUser.value?.name.trim().split(/\s+/)
   .slice(0, 2).map(part => Array.from(part)[0]).join('').toUpperCase())
 const staffRole = computed(() => currentUser.value?.group_name || currentUser.value?.role)
@@ -320,7 +332,7 @@ const workspaceError = ref('')
 const loadingStaff = ref(false)
 const isAdminPage = (path: string) => /^\/(users|groups|activity-logs)(\/|$)/.test(path)
 const accessDenied = computed(() =>
-  (isAdminPage(route.path) && currentUser.value?.role !== 'ADMIN')
+  (isAdminPage(route.path) && !isAdminOrOwner.value)
   || (route.path === '/pos' && currentUser.value?.role === 'AUDITOR')
   || (route.path === '/adjustments/add' && currentUser.value?.role === 'CASHIER')
   || (/^\/inventory\/(add|edit)\/?$/.test(route.path) && currentUser.value?.role === 'CASHIER')
@@ -329,10 +341,24 @@ const accessDenied = computed(() =>
 async function loadWorkspace() {
   workspaceError.value = ''
   try {
+    await loadPlatformConfig()
     const user = await fetchMe()
     if (!user) return
-    await Promise.all([refreshCatalog(), refreshSales(), refreshAdjustments()])
-    if (user.role === 'ADMIN' && /^\/(users|groups)(\/|$)/.test(route.path)) await refreshUsers()
+    const loaders: Promise<unknown>[] = [refreshCatalog(), refreshSales()]
+    if (isFeatureEnabled('adjustments')) {
+      loaders.push(refreshAdjustments().catch(() => {}))
+    }
+    if (isFeatureEnabled('pos_register')) {
+      loaders.push(fetchCurrentRegister().catch(() => null))
+    }
+    await Promise.all(loaders)
+    if (
+      ['ADMIN', 'PLATFORM_OWNER'].includes(user.role || '')
+      && isFeatureEnabled('users_roles')
+      && /^\/(users|groups)(\/|$)/.test(route.path)
+    ) {
+      await refreshUsers()
+    }
     workspaceReady.value = true
   } catch (error) {
     workspaceError.value = (error as Error)?.message || 'Could not load store data.'
@@ -343,7 +369,7 @@ onMounted(loadWorkspace)
 watch(() => route.path, async path => {
   if (!workspaceReady.value) return
   if (/^\/(users|groups)(\/|$)/.test(path)) {
-    if (currentUser.value?.role === 'ADMIN') {
+    if (isAdminOrOwner.value && isFeatureEnabled('users_roles')) {
       loadingStaff.value = true
       try {
         await refreshUsers()
@@ -430,10 +456,12 @@ const localizedPageTitle = computed(() => {
   if (path.startsWith('/colors')) return t('nav.colors')
   if (path.startsWith('/adjustments')) return t('nav.adjustments')
   if (path.startsWith('/sales')) return t('nav.sales')
+  if (path.startsWith('/registers')) return 'Register Shifts'
   if (path.startsWith('/reports')) return t('nav.reports')
   if (path.startsWith('/users')) return t('nav.users')
   if (path.startsWith('/groups')) return t('nav.roles_groups')
   if (path.startsWith('/activity-logs')) return t('nav.activity_logs')
+  if (path.startsWith('/platform-admin')) return 'Platform Control'
   return t('nav.dashboard')
 })
 

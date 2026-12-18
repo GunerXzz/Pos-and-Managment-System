@@ -36,14 +36,16 @@
         
         <!-- Image & Barcode -->
         <div class="w-full md:w-1/3 flex flex-col items-center border-r-0 md:border-r border-stone-200/80 dark:border-stone-800 pr-0 md:pr-8">
-          <div v-if="currentProduct.image" class="w-48 h-48 rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 shadow-sm mb-6">
-            <img :src="currentProduct.image" :alt="currentProduct.name" class="w-full h-full object-cover" />
-          </div>
-          <div v-else class="w-48 h-48 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 flex flex-col items-center justify-center mb-6 shadow-sm relative overflow-hidden" :style="{ backgroundColor: currentProduct.colorCode ? `${currentProduct.colorCode}22` : undefined }">
-            <div class="w-16 h-16 rounded-full border border-black/10 shadow-sm flex items-center justify-center font-bold text-sm text-white" :style="{ backgroundColor: currentProduct.colorCode || '#C5A059' }">
-              {{ (currentProduct.code || 'PK').slice(0, 3) }}
-            </div>
-            <span class="text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-stone-300 mt-2">{{ currentProduct.colorName || 'Silk Swatch' }}</span>
+          <div class="w-48 h-48 rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 shadow-sm mb-6 bg-stone-50 dark:bg-stone-950">
+            <CommonProductImage
+              :src="currentProduct.image"
+              :alt="currentProduct.name"
+              :code="currentProduct.code"
+              :color-code="currentProduct.colorCode"
+              :color-name="currentProduct.colorName"
+              size="lg"
+              :show-label="true"
+            />
           </div>
           
           <div class="w-full text-center p-4 bg-stone-50/50 dark:bg-stone-950/50 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-3">
@@ -56,8 +58,8 @@
               </div>
             </div>
 
-            <!-- Visual Barcode & QR Code -->
-            <div class="py-2 flex flex-col items-center bg-white dark:bg-stone-900 p-3 rounded-xl border border-stone-200 dark:border-stone-800">
+            <!-- Visual Barcode & QR Code (Explicit white surface so black bars stay crisp in dark mode) -->
+            <div class="py-3 flex flex-col items-center bg-white text-stone-900 p-3 rounded-xl border border-stone-200 shadow-2xs">
               <ReceiptCode 
                 :value="currentProduct.code" 
                 :mode="codeView" 
@@ -158,7 +160,7 @@ import { usePosState } from '~/composables/usePosState'
 
 const route = useRoute()
 const { products, categories, units, currentUser } = usePosState()
-const canManageProducts = computed(() => ['ADMIN', 'AUDITOR'].includes(currentUser.value?.role))
+const canManageProducts = computed(() => ['ADMIN', 'AUDITOR', 'PLATFORM_OWNER'].includes(currentUser.value?.role))
 
 const productId = computed(() => Number(route.query.id))
 
