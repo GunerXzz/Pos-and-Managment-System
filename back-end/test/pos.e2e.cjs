@@ -111,6 +111,7 @@ test('checkout, concurrent returns, adjustment reversal, and report download', a
   const rateInfo = await read(request('/settings/exchange-rate'));
   assert.equal(rateInfo.exchange_rate, 4100);
   assert.equal((await request('/settings/exchange-rate', 'PUT', { exchange_rate: 4050 })).status, 403);
+  await read(request('/registers/open', 'POST', { opening_usd: 100, opening_khr: 200000, opening_note: 'E2E Shift' }));
   const product = await read(request('/products', 'POST', {
     code: 'TEST-SILK', name: 'Test silk', price: 45, stock: 10, unit: 'm',
   }));

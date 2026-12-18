@@ -32,6 +32,7 @@ const groups = await (await call('/groups','GET',undefined,cookie)).json();
 await call('/users','POST',{group_id:groups.find(group=>group.code==='CASHIER').id,name:'Browser Cashier',username:'browser_cashier',email:'browser-cashier@example.com',password},cookie);
 await call('/users','POST',{group_id:groups.find(group=>group.code==='CASHIER').id,name:'Other Cashier',username:'browser_cashier_2',email:'browser-cashier-2@example.com',password},cookie);
 const product = await (await call('/products','POST',{code:'BROWSER-SILK',name:'Browser silk',price:45,stock:10,unit:'m'},cookie)).json();
+await call('/registers/open','POST',{opening_usd:100,opening_khr:200000,opening_note:'CI Smoke Shift'},cookie);
 
 const chrome = await chromium.launch({ executablePath: process.env.PIDAN_CHROME_PATH, headless: true });
 try {

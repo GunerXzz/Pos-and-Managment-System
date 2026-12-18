@@ -319,6 +319,10 @@
                   </span>
                   <span>Credit: ${{ settlement.transferredUSD.toFixed(2) }}</span>
                   <span>Top-up: ${{ settlement.additionalUSD.toFixed(2) }}</span>
+                  <span class="font-bold text-stone-800">
+                    <span>Total Settled ({{ settlement.paymentStatus }}):</span> ${{ settlement.totalSettledUSD.toFixed(2) }}
+                  </span>
+                  <span>Balance: ${{ balanceUSD.toFixed(2) }}</span>
                 </template>
                 <template v-else>
                   <span v-if="changeUSD > 0">
