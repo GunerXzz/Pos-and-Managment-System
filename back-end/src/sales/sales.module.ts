@@ -8,11 +8,13 @@ import { RefundRequest } from './entities/refund-request.entity';
 import { SalesService } from './sales.service';
 import { SalesController } from './sales.controller';
 import { RegistersModule } from '../registers/registers.module';
+import { SettingsModule } from '../settings/settings.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Sale, SaleLine, SaleReturn, SaleReturnLine, RefundRequest]),
     RegistersModule,
+    SettingsModule,
   ],
   controllers: [SalesController],
   providers: [SalesService],

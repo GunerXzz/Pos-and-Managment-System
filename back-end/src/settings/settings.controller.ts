@@ -1,33 +1,40 @@
-import {
-  Controller,
-  ForbiddenException,
-  Get,
-  Put,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { SessionGuard } from '../common/guards/session.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { FIXED_EXCHANGE_RATE, SettingsService } from './settings.service';
+import { UpdateExchangeRateDto } from './dto/exchange-rate.dto';
+import type { Request } from 'express';
+import { User } from '../users/entities/user.entity';
 
-export const FIXED_EXCHANGE_RATE = 4100;
+export { FIXED_EXCHANGE_RATE };
 
 @Controller('settings')
 @UseGuards(SessionGuard, RolesGuard)
 export class SettingsController {
+  constructor(private readonly settingsService: SettingsService) {}
+
   @Get('exchange-rate')
   @Roles('ADMIN', 'CASHIER', 'AUDITOR')
   async getExchangeRate() {
-    return {
-      exchange_rate: FIXED_EXCHANGE_RATE,
-      fixed: true,
-    };
+    return this.settingsService.getExchangeRate();
   }
 
   @Put('exchange-rate')
-  @Roles('ADMIN', 'CASHIER', 'AUDITOR')
-  async updateExchangeRate() {
-    throw new ForbiddenException(
-      'Exchange rate is permanently fixed at 1 USD = 4,100 KHR and cannot be modified.',
-    );
+  @Roles('ADMIN')
+  async updateExchangeRate(
+    @Body() dto: UpdateExchangeRateDto,
+    @Req() req: Request & { user: User },
+  ) {
+    return this.settingsService.updateExchangeRate(dto, req.user);
+  }
+
+  @Post('exchange-rate/sync-nbc')
+  @Roles('ADMIN')
+  async syncNbcRate(
+    @Body() body: { activate?: boolean },
+    @Req() req: Request & { user: User },
+  ) {
+    return this.settingsService.syncNbcRate(req.user, Boolean(body?.activate));
   }
 }

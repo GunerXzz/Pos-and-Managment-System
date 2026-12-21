@@ -285,6 +285,25 @@
         </NuxtLink>
 
         <NuxtLink
+          v-if="isFeatureEnabled('quotations')"
+          to="/quotes"
+          @click="closeSidebar()"
+          :class="[
+            isCollapsed ? 'justify-center px-2 py-3' : 'px-4 py-2.5 gap-3.5',
+            'flex items-center rounded-2xl transition-all duration-200 btn-press font-semibold text-sm',
+            $route.path === '/quotes'
+              ? 'bg-[#7A1A24] text-white shadow-md font-bold'
+              : 'text-stone-300 hover:text-white hover:bg-white/10 hover:translate-x-1'
+          ]"
+          title="Quotations"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" :class="['h-5 w-5 flex-shrink-0', $route.path === '/quotes' ? 'text-[#E6C98A]' : 'text-stone-400']" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span v-if="!isCollapsed">Quotations</span>
+        </NuxtLink>
+
+        <NuxtLink
           v-if="isFeatureEnabled('pos_register')"
           to="/registers"
           @click="closeSidebar()"

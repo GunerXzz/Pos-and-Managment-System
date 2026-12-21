@@ -540,6 +540,11 @@ const moduleDefinitions: { key: FeatureKey; title: string; description: string }
     key: 'pos_register',
     title: 'Daily Register Open & Close',
     description: 'Require opening a daily dual-currency cash drawer before POS sales, with blind close reconciliation and shift history.'
+  },
+  {
+    key: 'quotations',
+    title: 'Quotations & Sample Invoices',
+    description: 'Create formal A5 price quotations without deducting stock and convert approved quotes into POS sales in one click.'
   }
 ]
 
@@ -557,13 +562,14 @@ const planPresets: { id: string; name: string; description: string; features: Pl
       users_roles: false,
       activity_logs: false,
       multi_language: false,
-      pos_register: false
+      pos_register: false,
+      quotations: false
     }
   },
   {
     id: 'pro',
     name: 'Pro',
-    description: 'Core suite plus Reports, Stock Adjustments, Returns/Exchanges, A5 Invoices, and Daily Register.',
+    description: 'Core suite plus Reports, Stock Adjustments, Returns/Exchanges, A5 Invoices, Daily Register, and Quotations.',
     features: {
       reports: true,
       adjustments: true,
@@ -573,13 +579,14 @@ const planPresets: { id: string; name: string; description: string; features: Pl
       users_roles: false,
       activity_logs: false,
       multi_language: false,
-      pos_register: true
+      pos_register: true,
+      quotations: true
     }
   },
   {
     id: 'enterprise',
     name: 'Enterprise',
-    description: 'Full suite with all 9 modules enabled including Tailoring, Daily Register, Staff Roles, Logs, and i18n.',
+    description: 'Full suite with all 10 modules enabled including Tailoring, Daily Register, Quotations, Staff Roles, Logs, and i18n.',
     features: {
       reports: true,
       adjustments: true,
@@ -589,7 +596,8 @@ const planPresets: { id: string; name: string; description: string; features: Pl
       users_roles: true,
       activity_logs: true,
       multi_language: true,
-      pos_register: true
+      pos_register: true,
+      quotations: true
     }
   }
 ]

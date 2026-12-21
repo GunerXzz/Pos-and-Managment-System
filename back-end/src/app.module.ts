@@ -15,6 +15,7 @@ import { AuditModule } from './audit/audit.module';
 import { SettingsModule } from './settings/settings.module';
 import { PlatformModule } from './platform/platform.module';
 import { RegistersModule } from './registers/registers.module';
+import { QuotesModule } from './quotes/quotes.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { RegistersModule } from './registers/registers.module';
     AdjustmentsModule,
     ReportsModule,
     SettingsModule,
+    QuotesModule,
   ],
   controllers: [HealthController],
   providers: [

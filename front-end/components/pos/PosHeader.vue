@@ -90,14 +90,43 @@
         <span class="sm:hidden">{{ isRegisterOpen ? 'Close' : 'Open' }}</span>
       </button>
 
-      <!-- Fixed Exchange Rate Badge -->
-      <div
-        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-atelier-border dark:border-atelier-borderDark bg-white dark:bg-atelier-card text-xs font-mono font-bold text-stone-700 dark:text-stone-300 shadow-2xs"
-        title="Fixed store exchange rate: $1.00 = ៛4,100"
+      <!-- Exchange Rate Badge (Clickable for Admin / Platform Owner) -->
+      <button
+        v-if="canEditRate"
+        type="button"
+        data-testid="pos-exchange-rate-btn"
+        @click="$emit('openRateModal')"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-atelier-border dark:border-atelier-borderDark bg-white dark:bg-atelier-card hover:border-atelier-gold text-xs font-mono font-bold text-stone-700 dark:text-stone-300 shadow-2xs transition cursor-pointer btn-press"
+        :title="`Click to adjust exchange rate (${exchangeRateMode === 'nbc' ? 'NBC Official' : 'Manual'})`"
       >
-        <span class="text-atelier-gold font-sans">$1.00</span>
+        <span class="text-atelier-gold font-sans">$1</span>
         <span class="text-stone-400">⇄</span>
         <span>៛{{ formatKHR(exchangeRate) }}</span>
+        <span
+          :class="exchangeRateMode === 'nbc'
+            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+            : 'bg-stone-200/80 dark:bg-stone-800 text-stone-600 dark:text-stone-300'"
+          class="hidden sm:inline-block px-1.5 py-0.5 rounded-md font-sans text-[9px] font-bold uppercase tracking-wider"
+        >
+          {{ exchangeRateMode === 'nbc' ? 'NBC' : 'Manual' }}
+        </span>
+      </button>
+      <div
+        v-else
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-atelier-border dark:border-atelier-borderDark bg-white dark:bg-atelier-card text-xs font-mono font-bold text-stone-700 dark:text-stone-300 shadow-2xs"
+        :title="`Store exchange rate (${exchangeRateMode === 'nbc' ? 'NBC Official' : 'Manual'} — Admin only)`"
+      >
+        <span class="text-atelier-gold font-sans">$1</span>
+        <span class="text-stone-400">⇄</span>
+        <span>៛{{ formatKHR(exchangeRate) }}</span>
+        <span
+          :class="exchangeRateMode === 'nbc'
+            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+            : 'bg-stone-200/80 dark:bg-stone-800 text-stone-600 dark:text-stone-300'"
+          class="hidden sm:inline-block px-1.5 py-0.5 rounded-md font-sans text-[9px] font-bold uppercase tracking-wider"
+        >
+          {{ exchangeRateMode === 'nbc' ? 'NBC' : 'Manual' }}
+        </span>
       </div>
 
       <!-- Invoices Archive Button -->
@@ -137,6 +166,8 @@ defineProps<{
   searchQuery: string
   productsCount: number
   exchangeRate: number
+  exchangeRateMode?: 'manual' | 'nbc'
+  canEditRate?: boolean
   salesCount: number
   staffName?: string
   isRegisterEnforced?: boolean

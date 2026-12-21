@@ -8,6 +8,7 @@ export const FEATURE_KEYS = [
   'activity_logs',
   'multi_language',
   'pos_register',
+  'quotations',
 ] as const;
 
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
@@ -49,6 +50,7 @@ export const DEFAULT_FEATURES: Record<FeatureKey, boolean> = {
   activity_logs: true,
   multi_language: true,
   pos_register: true,
+  quotations: true,
 };
 
 export const DEFAULT_BRANDING: BrandingConfig = {

@@ -411,18 +411,60 @@ export const usePosState = () => {
     return updated
   }
 
-  const fetchExchangeRate = async () => {
-    const res = await api.get<{ exchange_rate: number }>('/settings/exchange-rate')
-    storeSettings.value.exchangeRate = res.exchange_rate
-    return res.exchange_rate
+  const exchangeRateDetails = useState<{
+    exchange_rate: number
+    mode: 'manual' | 'nbc'
+    manual_rate: number
+    nbc_rate: number | null
+    nbc_source_date: string | null
+    nbc_synced_at: string | null
+    updated_by: string | null
+    updated_at: string | null
+  }>('pos_exchange_rate_details', () => ({
+    exchange_rate: 4100,
+    mode: 'manual',
+    manual_rate: 4100,
+    nbc_rate: null,
+    nbc_source_date: null,
+    nbc_synced_at: null,
+    updated_by: null,
+    updated_at: null
+  }))
+
+  const applyExchangeRateResponse = (res: any) => {
+    const rate = Number(res?.exchange_rate) || 4100
+    storeSettings.value.exchangeRate = rate
+    exchangeRateDetails.value = {
+      exchange_rate: rate,
+      mode: res?.mode === 'nbc' ? 'nbc' : 'manual',
+      manual_rate: Number(res?.manual_rate) || rate,
+      nbc_rate: res?.nbc_rate !== null && res?.nbc_rate !== undefined ? Number(res.nbc_rate) : null,
+      nbc_source_date: res?.nbc_source_date || null,
+      nbc_synced_at: res?.nbc_synced_at || null,
+      updated_by: res?.updated_by || null,
+      updated_at: res?.updated_at || null
+    }
+    return rate
   }
 
-  const updateExchangeRate = async (exchangeRate: number) => {
-    const res = await api.put<{ exchange_rate: number }>('/settings/exchange-rate', {
-      exchange_rate: exchangeRate
-    })
-    storeSettings.value.exchangeRate = res.exchange_rate
-    return res.exchange_rate
+  const fetchExchangeRate = async () => {
+    const res = await api.get<any>('/settings/exchange-rate')
+    return applyExchangeRateResponse(res)
+  }
+
+  const updateExchangeRate = async (
+    payload: number | { mode?: 'manual' | 'nbc'; manual_rate?: number; exchange_rate?: number }
+  ) => {
+    const body = typeof payload === 'number'
+      ? { mode: 'manual', manual_rate: payload, exchange_rate: payload }
+      : payload
+    const res = await api.put<any>('/settings/exchange-rate', body)
+    return applyExchangeRateResponse(res)
+  }
+
+  const syncNbcExchangeRate = async (activate = false) => {
+    const res = await api.post<any>('/settings/exchange-rate/sync-nbc', { activate })
+    return applyExchangeRateResponse(res)
   }
 
   const requestRefund = async (
@@ -633,8 +675,10 @@ export const usePosState = () => {
     fetchSale,
     recordInvoicePrint,
     updateFulfillment,
+    exchangeRateDetails,
     fetchExchangeRate,
     updateExchangeRate,
+    syncNbcExchangeRate,
     requestRefund,
     fetchRefundRequests,
     approveRefundRequest,

@@ -456,6 +456,7 @@ const localizedPageTitle = computed(() => {
   if (path.startsWith('/colors')) return t('nav.colors')
   if (path.startsWith('/adjustments')) return t('nav.adjustments')
   if (path.startsWith('/sales')) return t('nav.sales')
+  if (path.startsWith('/quotes')) return 'Quotations'
   if (path.startsWith('/registers')) return 'Register Shifts'
   if (path.startsWith('/reports')) return t('nav.reports')
   if (path.startsWith('/users')) return t('nav.users')

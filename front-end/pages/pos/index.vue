@@ -7,6 +7,8 @@
       v-model:search-query="searchQuery"
       :products-count="products.length"
       :exchange-rate="exchangeRate"
+      :exchange-rate-mode="exchangeRateDetails.mode"
+      :can-edit-rate="canEditExchangeRate"
       :sales-count="sales.length"
       :staff-name="currentUser?.name"
       :is-register-enforced="isRegisterEnforced"
@@ -165,7 +167,12 @@
     <PosExchangeModal
       v-model="showRateModal"
       :rate="exchangeRate"
+      :details="exchangeRateDetails"
+      :syncing="syncingNbcRate"
+      :saving="savingExchangeRate"
+      :error-message="rateModalError"
       @save="saveExchangeRate"
+      @sync-nbc="handleSyncNbcRate"
     />
 
     <!-- KEYBOARD SHORTCUTS GUIDE -->
@@ -229,6 +236,7 @@ import { checkoutMayHaveSaved, checkoutTotals, parseCartQuantity, remainingCartS
 import { printA5InvoiceIsolated } from '~/utils/invoicePrint'
 import { usePlatformConfig } from '~/composables/usePlatformConfig'
 import { useRegister } from '~/composables/useRegister'
+import { useQuotes } from '~/composables/useQuotes'
 
 useHead({
   title: 'Atelier POS — Pidan Khmer Silk / ពិដានសូត្រខ្មែរ'
@@ -238,7 +246,7 @@ const { toggleSidebar } = useLayoutState()
 const {
   products, categories, colors, sales, createSale, refreshCatalog, recordInvoicePrint,
   receiptCodeFormat, storeSettings, currentUser, activeCompletedInvoice,
-  fetchExchangeRate, updateExchangeRate
+  exchangeRateDetails, fetchExchangeRate, updateExchangeRate, syncNbcExchangeRate
 } = usePosState()
 const { showConfirm, showAlert } = useUiAlert()
 const { isFeatureEnabled } = usePlatformConfig()
@@ -249,6 +257,8 @@ const {
   registerLoaded,
   fetchCurrentRegister
 } = useRegister()
+const { pendingPosQuote, updateQuoteStatus } = useQuotes()
+const activeSourceQuoteId = ref(null)
 
 const showCloseRegisterModal = ref(false)
 const showRegisterGate = computed(() =>
@@ -518,18 +528,56 @@ const openTenderDrawer = () => {
   showTenderModal.value = true
 }
 
+const canEditExchangeRate = computed(() =>
+  ['ADMIN', 'PLATFORM_OWNER'].includes(currentUser.value?.role || '')
+)
+const syncingNbcRate = ref(false)
+const savingExchangeRate = ref(false)
+const rateModalError = ref('')
+
 const openRateModal = () => {
-  showAlert('Exchange rate is permanently fixed at 1 USD = ៛4,100.', 'Fixed Exchange Rate', 'info')
+  if (!canEditExchangeRate.value) {
+    showAlert(
+      `Current store rate is $1 = ៛${exchangeRate.value.toLocaleString()} (${exchangeRateDetails.value.mode === 'nbc' ? 'NBC Official' : 'Manual'}). Only administrators can change the exchange rate.`,
+      'Store Exchange Rate',
+      'info'
+    )
+    return
+  }
+  rateModalError.value = ''
+  showRateModal.value = true
 }
 
-const saveExchangeRate = async (newRate) => {
-  if (pendingCheckout.value) return
+const handleSyncNbcRate = async () => {
+  if (syncingNbcRate.value) return
+  syncingNbcRate.value = true
+  rateModalError.value = ''
   try {
-    const saved = await updateExchangeRate(newRate)
-    exchangeRate.value = saved
-    showAlert(`Exchange rate set to ៛${saved.toLocaleString()} per $1`, "Updated", "success")
+    const synced = await syncNbcExchangeRate(false)
+    if (exchangeRateDetails.value.mode === 'nbc') {
+      exchangeRate.value = synced
+    }
   } catch (err) {
-    showAlert(err?.message || 'Only administrators can update the store exchange rate.', 'Exchange Rate Update Failed', 'error')
+    rateModalError.value = err?.message || 'Could not sync official NBC rate.'
+  } finally {
+    syncingNbcRate.value = false
+  }
+}
+
+const saveExchangeRate = async (payload) => {
+  if (pendingCheckout.value || savingExchangeRate.value) return
+  savingExchangeRate.value = true
+  rateModalError.value = ''
+  try {
+    const saved = await updateExchangeRate(payload)
+    exchangeRate.value = saved
+    showRateModal.value = false
+    const modeLabel = exchangeRateDetails.value.mode === 'nbc' ? 'NBC Official' : 'Manual'
+    showAlert(`Exchange rate set to ៛${saved.toLocaleString()} per $1 (${modeLabel})`, 'Updated', 'success')
+  } catch (err) {
+    rateModalError.value = err?.message || 'Only administrators can update the store exchange rate.'
+  } finally {
+    savingExchangeRate.value = false
   }
 }
 
@@ -606,6 +654,32 @@ onMounted(async () => {
     exchangeRate.value = await fetchExchangeRate()
   } catch {}
   await fetchCurrentRegister().catch(() => null)
+  if (pendingPosQuote.value) {
+    const q = pendingPosQuote.value
+    pendingPosQuote.value = null
+    activeSourceQuoteId.value = q.id
+    cart.value = (q.items || []).map((item, idx) => {
+      const product = item.product_id ? findProduct(item.product_id) : null
+      return {
+        ...(product || {}),
+        id: product?.id ?? item.product_id,
+        cartItemId: `quote-${q.id}-${idx}-${Date.now()}`,
+        code: item.product_code || product?.code || '',
+        name: item.name,
+        unit: item.unit || product?.unit || 'm',
+        quantity: Number(item.quantity) || 1,
+        price: Number(item.price) || Number(product?.price || 0),
+        discount: Number(item.discount) || 0,
+        discountType: item.discountType || 'percent',
+        showDiscount: Number(item.discount) > 0
+      }
+    })
+    checkoutForm.value.customer_name = q.customer_name || ''
+    checkoutForm.value.customer_phone = q.customer_phone || ''
+    globalDiscount.value = Number(q.globalDiscount) || 0
+    globalDiscountType.value = q.globalDiscountType || 'fixed'
+    orderNotice.value = `Loaded Quotation ${q.reference_no} into POS cart.`
+  }
 })
 onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
 
@@ -707,6 +781,11 @@ const submitCheckout = async (cashierId, attempt, wasRetry) => {
   }
 
   resetOrder()
+  if (activeSourceQuoteId.value) {
+    const qId = activeSourceQuoteId.value
+    activeSourceQuoteId.value = null
+    void updateQuoteStatus(qId, 'CONVERTED', sale.id).catch(() => {})
+  }
   activeCompletedInvoice.value = completedInvoice.value
   showReceiptModal.value = true
   if (attempt.printFormat === 'a5') {

@@ -17,7 +17,7 @@ import { SaleReturnLine } from './entities/sale-return-line.entity';
 import { RefundRequest } from './entities/refund-request.entity';
 import { Product } from '../catalog/entities/product.entity';
 import { StockMovement } from '../adjustments/entities/stock-movement.entity';
-import { FIXED_EXCHANGE_RATE } from '../settings/settings.controller';
+import { FIXED_EXCHANGE_RATE, SettingsService } from '../settings/settings.service';
 import { FX_RATE, roundUSD, roundKHR } from '../common/currency-policy';
 import { User } from '../users/entities/user.entity';
 import { AuditService } from '../audit/audit.service';
@@ -62,7 +62,16 @@ export class SalesService {
     private readonly auditService: AuditService,
     @Optional() private readonly platformService?: PlatformService,
     @Optional() private readonly registersService?: RegistersService,
+    @Optional() private readonly settingsService?: SettingsService,
   ) {}
+
+  private async resolveActiveExchangeRate(): Promise<Decimal> {
+    if (this.settingsService) {
+      const active = await this.settingsService.getActiveRateValue();
+      return new Decimal(active);
+    }
+    return new Decimal(FIXED_EXCHANGE_RATE);
+  }
 
   private assertCanAccessSale(sale: Sale, actor?: User) {
     if (actor?.group?.code === 'CASHIER' && sale.cashierId !== actor.id) {
@@ -150,10 +159,10 @@ export class SalesService {
         }
       }
 
-      const exchangeRate = new Decimal(FIXED_EXCHANGE_RATE);
+      const exchangeRate = await this.resolveActiveExchangeRate();
       if (dto.exchange_rate !== undefined && !new Decimal(dto.exchange_rate).eq(exchangeRate)) {
         throw new ConflictException(
-          `Exchange rate is permanently fixed at ${FIXED_EXCHANGE_RATE} KHR/USD.`,
+          `Store exchange rate is currently ${exchangeRate.toFixed(0)} KHR/USD. Please refresh and try again.`,
         );
       }
 
@@ -667,10 +676,10 @@ export class SalesService {
         };
       }
 
-      const exchangeRate = new Decimal(FIXED_EXCHANGE_RATE);
+      const exchangeRate = await this.resolveActiveExchangeRate();
       if (dto.exchange_rate !== undefined && !new Decimal(dto.exchange_rate).eq(exchangeRate)) {
         throw new ConflictException(
-          `Exchange rate is permanently fixed at ${FIXED_EXCHANGE_RATE} KHR/USD.`,
+          `Store exchange rate is currently ${exchangeRate.toFixed(0)} KHR/USD. Please refresh and try again.`,
         );
       }
 

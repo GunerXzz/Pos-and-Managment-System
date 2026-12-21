@@ -55,18 +55,18 @@
                 </div>
               </div>
 
-              <!-- Right: Bilingual Title, Invoice ID & Scannable Code 128 Barcode -->
+              <!-- Right: Bilingual Title, Invoice/Quote ID & Scannable Code 128 Barcode -->
               <div class="text-right flex flex-col items-end">
                 <h1 class="text-[17px] leading-none tracking-tight text-stone-900">
-                  <span class="font-khmer font-extrabold">វិក្កយបត្រ</span>
+                  <span class="font-khmer font-extrabold">{{ isQuote ? 'សម្រង់តម្លៃ' : 'វិក្កយបត្រ' }}</span>
                   <span class="font-light text-stone-500 mx-1">/</span>
-                  <span class="font-medium tracking-wide">INVOICE</span>
+                  <span class="font-medium tracking-wide">{{ isQuote ? 'QUOTATION' : 'INVOICE' }}</span>
                 </h1>
 
                 <div class="mt-1.5 text-[9.5px] text-stone-800 flex items-baseline gap-1">
-                  <span class="font-khmer font-bold">លេខសម្គាល់វិក្កយបត្រ</span>
+                  <span class="font-khmer font-bold">{{ isQuote ? 'លេខសម្រង់តម្លៃ' : 'លេខសម្គាល់វិក្កយបត្រ' }}</span>
                   <span class="text-stone-500">/</span>
-                  <span class="font-semibold">INVOICE ID:</span>
+                  <span class="font-semibold">{{ isQuote ? 'QUOTE ID:' : 'INVOICE ID:' }}</span>
                   <span class="font-mono font-bold text-stone-950 tracking-wide">
                     {{ invoiceId || '—' }}
                   </span>
@@ -109,6 +109,11 @@
                   <span class="text-stone-700">Address:</span>
                   <span class="font-khmer text-stone-900">{{ customerAddress || '' }}</span>
                 </div>
+                <div v-if="isQuote && validUntil" class="flex items-baseline gap-1.5">
+                  <span class="font-khmer font-bold text-stone-900">សុពលភាពដល់ /</span>
+                  <span class="text-stone-700">Valid Until:</span>
+                  <span class="font-mono font-semibold text-stone-950">{{ validUntil }}</span>
+                </div>
               </div>
 
               <div v-if="invoicePages.length > 1" class="text-[8.5px] font-mono font-bold text-stone-500">
@@ -137,8 +142,8 @@
 
             <div class="text-right text-[9px] text-stone-700">
               <div>
-                <span class="font-khmer font-bold">វិក្កយបត្រ</span> /
-                <span class="font-semibold">INVOICE ID:</span>
+                <span class="font-khmer font-bold">{{ isQuote ? 'សម្រង់តម្លៃ' : 'វិក្កយបត្រ' }}</span> /
+                <span class="font-semibold">{{ isQuote ? 'QUOTE ID:' : 'INVOICE ID:' }}</span>
                 <span class="font-mono font-bold text-stone-950 ml-1">{{ invoiceId || '—' }}</span>
               </div>
               <div class="text-[8.5px] font-mono text-stone-500">
@@ -238,9 +243,27 @@
         <div v-else class="a5-bottom-block mt-3 space-y-3">
           <!-- PAYMENT QR (LEFT) + 4 STACKED SUMMARY BARS (RIGHT) -->
           <div class="flex items-start justify-between gap-5">
-            <!-- Left: Verified ABA Pay QR Card -->
+            <!-- Left: Verified ABA Pay QR Card (Invoices) OR Quotation Validity Box (Quotes) -->
             <div class="shrink-0">
-              <div v-if="primaryPaymentQr?.qrAssetUrl" class="w-[33mm]">
+              <div
+                v-if="isQuote"
+                class="w-[46mm] p-2.5 rounded-xl border bg-stone-50/90 space-y-1.5 text-[8.5px] leading-snug"
+                :style="{ borderColor: invoiceAccent }"
+              >
+                <div class="font-bold uppercase tracking-wider text-[8px]" :style="{ color: invoiceAccent }">
+                  សម្រង់តម្លៃ · QUOTATION NOTICE
+                </div>
+                <p v-if="validUntil" class="font-mono text-stone-800">
+                  Valid Until: <span class="font-bold">{{ validUntil }}</span>
+                </p>
+                <p v-if="quoteNotes" class="text-stone-700 font-khmer whitespace-pre-line">
+                  {{ quoteNotes }}
+                </p>
+                <p class="text-[7.8px] text-stone-500 leading-relaxed">
+                  Price estimate only — not a final tax invoice. Stock is not reserved until order confirmation.
+                </p>
+              </div>
+              <div v-else-if="primaryPaymentQr?.qrAssetUrl" class="w-[33mm]">
                 <img
                   :src="primaryPaymentQr.qrAssetUrl"
                   :alt="`${primaryPaymentQr.provider} - ${primaryPaymentQr.accountName}`"
@@ -308,9 +331,9 @@
                 </div>
               </div>
 
-              <!-- Subtle Conditional Line ONLY for Exchanges, Unpaid Balance, or Cash Change -->
+              <!-- Subtle Conditional Line ONLY for Exchanges, Unpaid Balance, or Cash Change (Invoices only) -->
               <div
-                v-if="hasSpecialSettlementNote"
+                v-if="!isQuote && hasSpecialSettlementNote"
                 class="pt-0.5 text-[8px] text-stone-600 flex flex-wrap items-center justify-end gap-x-2.5 gap-y-0.5 font-mono tabular-nums"
               >
                 <template v-if="settlement.isExchange">
@@ -366,9 +389,9 @@
                 </div>
               </div>
 
-              <!-- Cashier -->
+              <!-- Cashier / Prepared By -->
               <div class="shrink-0 text-right whitespace-nowrap">
-                <span class="text-stone-600">Cashier:</span>
+                <span class="text-stone-600">{{ isQuote ? 'Prepared by:' : 'Cashier:' }}</span>
                 <span class="font-semibold text-stone-900 ml-1">{{ cashierName }}</span>
               </div>
             </div>
@@ -408,10 +431,16 @@ const LAST_PAGE_MAX = 14
 const props = withDefaults(defineProps<{
   invoiceData?: any
   exchangeRate?: number
+  documentType?: 'invoice' | 'quote'
 }>(), {
   invoiceData: () => ({}),
-  exchangeRate: 4100
+  exchangeRate: 4100,
+  documentType: 'invoice'
 })
+
+const isQuote = computed(() => props.documentType === 'quote')
+const validUntil = computed(() => props.invoiceData?.valid_until || props.invoiceData?.validUntil || '')
+const quoteNotes = computed(() => props.invoiceData?.notes || '')
 
 const { storeNameEn, storeNameKm, storePhone, storeAddress, invoiceLogo, theme } = useStoreBranding()
 
