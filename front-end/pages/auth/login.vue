@@ -36,19 +36,12 @@
         />
       </div>
 
-      <div class="flex items-center justify-between pt-1">
-        <label class="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" class="rounded text-[#8B263E] focus:ring-[#8B263E]" />
-          <span class="text-xs text-stone-500 dark:text-stone-400">Remember me</span>
-        </label>
-        <a href="#" class="text-xs font-medium text-[#C5A059] hover:underline">Forgot Password?</a>
-      </div>
-
       <button 
         type="submit" 
-        class="w-full py-2.5 bg-[#8B263E] hover:bg-[#721F32] text-white font-medium rounded-xl shadow-sm transition text-xs cursor-pointer mt-2"
+        :disabled="isSubmitting"
+        class="w-full py-2.5 bg-[#8B263E] hover:bg-[#721F32] text-white font-medium rounded-xl shadow-sm transition text-xs cursor-pointer mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {{ $t('actions.sign_in') }}
+        {{ isSubmitting ? 'Signing in...' : $t('actions.sign_in') }}
       </button>
     </form>
 

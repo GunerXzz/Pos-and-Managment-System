@@ -216,7 +216,7 @@
                     <span>Upload Logo</span>
                     <input
                       type="file"
-                      accept="image/png,image/jpeg,image/svg+xml"
+                      accept="image/png,image/jpeg,image/webp"
                       class="hidden"
                       @change="handleLogoUpload"
                     />
@@ -229,7 +229,7 @@
                     Reset to Default Logo
                   </button>
                 </div>
-                <p class="text-[11px] text-stone-400">PNG, JPG, or SVG up to 1MB.</p>
+                <p class="text-[11px] text-stone-400">PNG, JPG, or WebP up to 1MB.</p>
                 <p v-if="logoError" class="text-[11px] text-rose-500 font-semibold">{{ logoError }}</p>
               </div>
             </div>
@@ -545,6 +545,11 @@ const moduleDefinitions: { key: FeatureKey; title: string; description: string }
     key: 'quotations',
     title: 'Quotations & Sample Invoices',
     description: 'Create formal A5 price quotations without deducting stock and convert approved quotes into POS sales in one click.'
+  },
+  {
+    key: 'universal_history',
+    title: 'Universal History',
+    description: 'Unified searchable timeline combining sales, returns, quotations, register shifts, adjustments, settings, and logins with CSV export.'
   }
 ]
 
@@ -563,13 +568,14 @@ const planPresets: { id: string; name: string; description: string; features: Pl
       activity_logs: false,
       multi_language: false,
       pos_register: false,
-      quotations: false
+      quotations: false,
+      universal_history: false
     }
   },
   {
     id: 'pro',
     name: 'Pro',
-    description: 'Core suite plus Reports, Stock Adjustments, Returns/Exchanges, A5 Invoices, Daily Register, and Quotations.',
+    description: 'Core suite plus Reports, Stock Adjustments, Returns/Exchanges, A5 Invoices, Daily Register, Quotations, and Universal History.',
     features: {
       reports: true,
       adjustments: true,
@@ -580,13 +586,14 @@ const planPresets: { id: string; name: string; description: string; features: Pl
       activity_logs: false,
       multi_language: false,
       pos_register: true,
-      quotations: true
+      quotations: true,
+      universal_history: true
     }
   },
   {
     id: 'enterprise',
     name: 'Enterprise',
-    description: 'Full suite with all 10 modules enabled including Tailoring, Daily Register, Quotations, Staff Roles, Logs, and i18n.',
+    description: 'Full suite with all 11 modules enabled including Tailoring, Daily Register, Quotations, Universal History, Staff Roles, Logs, and i18n.',
     features: {
       reports: true,
       adjustments: true,
@@ -597,7 +604,8 @@ const planPresets: { id: string; name: string; description: string; features: Pl
       activity_logs: true,
       multi_language: true,
       pos_register: true,
-      quotations: true
+      quotations: true,
+      universal_history: true
     }
   }
 ]

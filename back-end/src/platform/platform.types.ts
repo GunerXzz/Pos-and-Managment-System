@@ -9,6 +9,7 @@ export const FEATURE_KEYS = [
   'multi_language',
   'pos_register',
   'quotations',
+  'universal_history',
 ] as const;
 
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
@@ -51,6 +52,7 @@ export const DEFAULT_FEATURES: Record<FeatureKey, boolean> = {
   multi_language: true,
   pos_register: true,
   quotations: true,
+  universal_history: true,
 };
 
 export const DEFAULT_BRANDING: BrandingConfig = {

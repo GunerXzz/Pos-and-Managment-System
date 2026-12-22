@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -28,6 +29,19 @@ export class UsersService {
     private readonly auditService: AuditService,
   ) {}
 
+  private isPlatformOwnerActor(actor?: User): boolean {
+    return actor?.group?.code === 'PLATFORM_OWNER';
+  }
+
+  private async countActiveAdmins(): Promise<number> {
+    return this.userRepo
+      .createQueryBuilder('u')
+      .innerJoin('u.group', 'g')
+      .where('u.statusId = 1')
+      .andWhere('g.code = :code', { code: 'ADMIN' })
+      .getCount();
+  }
+
   async listUsers() {
     const users = await this.userRepo.find({
       relations: ['group'],
@@ -52,6 +66,9 @@ export class UsersService {
         message: 'Invalid group_id',
         errors: { group_id: ['Selected role group does not exist'] },
       });
+    }
+    if (group.code === 'PLATFORM_OWNER' && !this.isPlatformOwnerActor(actor)) {
+      throw new ForbiddenException('Only Platform Owner can assign the Platform Owner role');
     }
 
     const dupUsername = await this.userRepo.findOne({
@@ -101,6 +118,10 @@ export class UsersService {
     const user = await this.userRepo.findOne({ where: { id }, relations: ['group'] });
     if (!user) throw new NotFoundException('User not found');
 
+    if (user.group?.code === 'PLATFORM_OWNER' && !this.isPlatformOwnerActor(actor)) {
+      throw new ForbiddenException('Only Platform Owner can modify a Platform Owner account');
+    }
+
     if (user.id === actor.id && dto.status_id !== undefined && dto.status_id !== 1) {
       throw new BadRequestException('Administrators cannot deactivate their own active account');
     }
@@ -113,12 +134,7 @@ export class UsersService {
         : user.group;
       const willLoseAdminRole = targetGroup && targetGroup.code !== 'ADMIN';
       if (willBeInactive || willLoseAdminRole) {
-        const activeAdmins = await this.userRepo
-          .createQueryBuilder('u')
-          .innerJoin('u.group', 'g')
-          .where('u.statusId = 1')
-          .andWhere('g.code = :code', { code: 'ADMIN' })
-          .getCount();
+        const activeAdmins = await this.countActiveAdmins();
         if (activeAdmins <= 1) {
           throw new BadRequestException('Cannot remove or deactivate the final active administrator');
         }
@@ -138,6 +154,9 @@ export class UsersService {
           message: 'Invalid group_id',
           errors: { group_id: ['Selected role group does not exist'] },
         });
+      }
+      if (group.code === 'PLATFORM_OWNER' && !this.isPlatformOwnerActor(actor)) {
+        throw new ForbiddenException('Only Platform Owner can assign the Platform Owner role');
       }
       user.groupId = dto.group_id;
       user.group = group;
@@ -192,10 +211,19 @@ export class UsersService {
   }
 
   async retireUser(id: number, actor: User) {
-    const user = await this.userRepo.findOne({ where: { id } });
+    const user = await this.userRepo.findOne({ where: { id }, relations: ['group'] });
     if (!user) throw new NotFoundException('User not found');
+    if (user.group?.code === 'PLATFORM_OWNER' && !this.isPlatformOwnerActor(actor)) {
+      throw new ForbiddenException('Only Platform Owner can retire a Platform Owner account');
+    }
     if (user.id === actor.id) {
       throw new BadRequestException('Cannot retire your own active account');
+    }
+    if (user.statusId === 1 && user.group?.code === 'ADMIN') {
+      const activeAdmins = await this.countActiveAdmins();
+      if (activeAdmins <= 1) {
+        throw new BadRequestException('Cannot retire the final active administrator');
+      }
     }
     user.statusId = 0;
     await this.userRepo.manager.transaction(async (manager) => {
@@ -250,6 +278,12 @@ export class UsersService {
   async updateGroup(id: number, dto: UpdateGroupDto, actor: User) {
     const group = await this.groupRepo.findOne({ where: { id } });
     if (!group) throw new NotFoundException('Group not found');
+    if (group.code === 'PLATFORM_OWNER' && !this.isPlatformOwnerActor(actor)) {
+      throw new ForbiddenException('Only Platform Owner can modify the Platform Owner group');
+    }
+    if (['ADMIN', 'PLATFORM_OWNER'].includes(group.code) && dto.status === 0) {
+      throw new BadRequestException('System administrator groups cannot be deactivated');
+    }
     const revokeSessions = dto.status !== undefined && dto.status !== group.status;
 
     if (dto.name !== undefined) {
@@ -292,7 +326,7 @@ export class UsersService {
         lock: { mode: 'pessimistic_write' },
       });
       if (!group) throw new NotFoundException('Group not found');
-      if (['ADMIN', 'CASHIER', 'AUDITOR'].includes(group.code)) {
+      if (['ADMIN', 'CASHIER', 'AUDITOR', 'PLATFORM_OWNER'].includes(group.code)) {
         throw new ConflictException('Built-in role groups cannot be deleted');
       }
       if (await manager.existsBy(User, { groupId: id })) {

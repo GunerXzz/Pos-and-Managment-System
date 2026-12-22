@@ -23,7 +23,7 @@
           </div>
           <div>
             <div class="text-[10px] font-mono font-bold text-atelier-gold uppercase">{{ item.code }}</div>
-            <h3 id="precisionModalHeading" class="font-serif font-bold text-sm leading-tight">{{ item.name }}</h3>
+            <h3 id="precisionModalHeading" class="font-sans font-bold text-sm leading-tight">{{ item.name }}</h3>
             <p class="text-[10px] text-stone-400 font-mono">
               ${{ (item.price || 0).toFixed(2) }} / {{ item.unit }}
               <template v-if="availableStock !== null"> • {{ availableStock }} {{ item.unit }} available</template>
@@ -50,7 +50,7 @@
             Length to Cut from Bolt
           </span>
           <div class="flex items-baseline justify-center gap-2">
-            <span class="font-serif font-black text-4xl text-atelier-red dark:text-atelier-gold tabular-nums">
+            <span class="font-sans font-black text-4xl text-atelier-red dark:text-atelier-gold tabular-nums">
               {{ cutLength }}
             </span>
             <span class="font-bold text-lg text-stone-500">{{ item.unit }}</span>

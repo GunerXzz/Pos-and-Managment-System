@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
@@ -132,11 +132,19 @@ export class AuditService {
     if (params.from) {
       // Business timezone Asia/Phnom_Penh (+07:00)
       const fromStr = params.from.length === 10 ? `${params.from}T00:00:00+07:00` : params.from;
-      qb.andWhere('log.createdAt >= :from', { from: new Date(fromStr) });
+      const fromDate = new Date(fromStr);
+      if (Number.isNaN(fromDate.getTime())) {
+        throw new BadRequestException('Invalid "from" date filter');
+      }
+      qb.andWhere('log.createdAt >= :from', { from: fromDate });
     }
     if (params.to) {
       const toStr = params.to.length === 10 ? `${params.to}T23:59:59.999+07:00` : params.to;
-      qb.andWhere('log.createdAt <= :to', { to: new Date(toStr) });
+      const toDate = new Date(toStr);
+      if (Number.isNaN(toDate.getTime())) {
+        throw new BadRequestException('Invalid "to" date filter');
+      }
+      qb.andWhere('log.createdAt <= :to', { to: toDate });
     }
 
     const [items, total] = await qb.getManyAndCount();

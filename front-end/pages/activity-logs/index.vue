@@ -116,7 +116,7 @@
                 </div>
               </td>
             </tr>
-            <tr v-for="log in filteredLogs" :key="log.id" class="hover:bg-stone-50/60 dark:hover:bg-stone-800/40 transition">
+            <tr v-for="log in paginatedLogs" :key="log.id" class="hover:bg-stone-50/60 dark:hover:bg-stone-800/40 transition">
               <td class="py-3.5 px-6 text-xs text-stone-500 dark:text-stone-400 whitespace-nowrap font-mono">{{ log.created_at }}</td>
               <td class="py-3.5 px-6 font-medium text-stone-900 dark:text-stone-100 flex items-center gap-2">
                 <div class="w-7 h-7 rounded-full bg-[#8B263E]/10 text-[#8B263E] dark:text-[#E6C98A] flex items-center justify-center text-xs font-bold border border-[#8B263E]/20">
@@ -137,10 +137,24 @@
       
       <!-- Footer -->
       <div v-if="filteredLogs.length > 0" class="py-3.5 px-6 border-t border-stone-200/80 dark:border-stone-800 flex items-center justify-between text-xs text-stone-400">
-        <div>Showing {{ filteredLogs.length }} of {{ activityLogs.length }} logged events</div>
+        <div>Showing {{ paginatedLogs.length }} of {{ filteredLogs.length }} events (Page {{ currentPage }} / {{ totalPages }})</div>
         <div class="flex gap-2">
-          <button class="px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 transition cursor-not-allowed" disabled>Previous</button>
-          <button class="px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 transition cursor-not-allowed" disabled>Next</button>
+          <button
+            type="button"
+            :disabled="currentPage <= 1"
+            @click="currentPage--"
+            class="px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 transition cursor-pointer disabled:cursor-not-allowed"
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            :disabled="currentPage >= totalPages"
+            @click="currentPage++"
+            class="px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 transition cursor-pointer disabled:cursor-not-allowed"
+          >
+            Next
+          </button>
         </div>
       </div>
     </div>
@@ -148,7 +162,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useHead } from '#imports'
 import { usePosState } from '~/composables/usePosState'
 import { usePlatformConfig } from '~/composables/usePlatformConfig'
@@ -175,6 +189,9 @@ const showFilter = ref(false)
 const searchQuery = ref('')
 const filterAction = ref('')
 const filterDate = ref('')
+const currentPage = ref(1)
+const pageSize = 25
+watch([searchQuery, filterAction, filterDate], () => { currentPage.value = 1 })
 
 const actionFilterOptions = [
   { value: '', label: 'All Actions' },
@@ -216,10 +233,12 @@ const filteredLogs = computed(() => {
       if (!log.action.toUpperCase().includes(actionPrefix)) return false
     }
 
-    // Date range match
+    // Date range match (Asia/Phnom_Penh timezone)
     if (filterDate.value === 'today') {
-      const todayStr = new Date().toISOString().slice(0, 10)
-      if (!log.created_at || !log.created_at.startsWith(todayStr)) return false
+      const bizFmt = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Phnom_Penh' })
+      const todayStr = bizFmt.format(new Date())
+      const logDate = new Date(log.created_at)
+      if (isNaN(logDate.getTime()) || bizFmt.format(logDate) !== todayStr) return false
     } else if (filterDate.value === 'week') {
       const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
       const logDate = new Date(log.created_at)
@@ -228,6 +247,12 @@ const filteredLogs = computed(() => {
 
     return true
   })
+})
+
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredLogs.value.length / pageSize)))
+const paginatedLogs = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return filteredLogs.value.slice(start, start + pageSize)
 })
 
 const getActionBadgeClass = (action) => {

@@ -13,6 +13,7 @@ export type FeatureKey =
   | 'multi_language'
   | 'pos_register'
   | 'quotations'
+  | 'universal_history'
 
 export type PlatformFeatures = Record<FeatureKey, boolean>
 
@@ -42,7 +43,8 @@ export const ALL_FEATURE_KEYS: FeatureKey[] = [
   'activity_logs',
   'multi_language',
   'pos_register',
-  'quotations'
+  'quotations',
+  'universal_history'
 ]
 
 export const DEFAULT_PLATFORM_FEATURES: PlatformFeatures = {
@@ -55,7 +57,8 @@ export const DEFAULT_PLATFORM_FEATURES: PlatformFeatures = {
   activity_logs: true,
   multi_language: true,
   pos_register: true,
-  quotations: true
+  quotations: true,
+  universal_history: true
 }
 
 let inFlightLoad: Promise<void> | null = null

@@ -9,7 +9,7 @@
   >
     <div class="bg-white dark:bg-atelier-card rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-atelier-border dark:border-atelier-borderDark p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-atelier-border dark:border-atelier-borderDark pb-3">
-        <h3 id="customerModalHeading" class="font-serif font-bold text-base text-stone-900 dark:text-stone-100">
+        <h3 id="customerModalHeading" class="font-sans font-bold text-base text-stone-900 dark:text-stone-100">
           Client Information
         </h3>
         <button 

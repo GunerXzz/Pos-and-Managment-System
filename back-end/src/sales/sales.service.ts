@@ -18,7 +18,7 @@ import { RefundRequest } from './entities/refund-request.entity';
 import { Product } from '../catalog/entities/product.entity';
 import { StockMovement } from '../adjustments/entities/stock-movement.entity';
 import { FIXED_EXCHANGE_RATE, SettingsService } from '../settings/settings.service';
-import { FX_RATE, roundUSD, roundKHR } from '../common/currency-policy';
+import { roundUSD, roundKHR } from '../common/currency-policy';
 import { User } from '../users/entities/user.entity';
 import { AuditService } from '../audit/audit.service';
 import { PlatformService } from '../platform/platform.service';
@@ -172,6 +172,9 @@ export class SalesService {
       if (paymentMethod === 'khqr' && (!dto.khqr_confirmed || dto.expected_total_usd === undefined)) {
         throw new BadRequestException('KHQR payment requires cashier confirmation of the quoted amount received');
       }
+      if (paymentMethod === 'card' && (!dto.card_confirmed || dto.expected_total_usd === undefined)) {
+        throw new BadRequestException('Card payment requires cashier confirmation of the quoted amount received');
+      }
 
       const uniqueProductIds = Array.from(
         new Set(dto.items.map((i) => i.product_id)),
@@ -318,7 +321,7 @@ export class SalesService {
               settlementRoundingAdjustment = changeUsd.minus(excessUsd);
             } else {
               changeUsd = new Decimal(0);
-              const rawChangeKhr = excessUsd.times(FX_RATE);
+              const rawChangeKhr = excessUsd.times(exchangeRate);
               changeKhr = roundKHR(rawChangeKhr);
               settlementRoundingAdjustment = changeKhr.minus(rawChangeKhr);
             }
@@ -331,7 +334,7 @@ export class SalesService {
           }
           settlementCurrency = 'KHR';
           payableAmount = totalKHR;
-          const totalTenderedKhr = tenderedUsd.times(FX_RATE).plus(tenderedKhr);
+          const totalTenderedKhr = tenderedUsd.times(exchangeRate).plus(tenderedKhr);
           if (totalTenderedKhr.lessThan(totalKHR)) {
             throw new BadRequestException(
               `Insufficient cash tender: total is $${grandTotal.toFixed(2)} (៛${totalKHR.toFixed(0)}), tendered ៛${totalTenderedKhr.toFixed(0)}`,
@@ -340,7 +343,7 @@ export class SalesService {
           const excessKhr = Decimal.max(0, totalTenderedKhr.minus(totalKHR));
           if (excessKhr.gt(0)) {
             if (changeCurrency === 'USD') {
-              const rawChangeUsd = excessKhr.div(FX_RATE);
+              const rawChangeUsd = excessKhr.div(exchangeRate);
               changeUsd = roundUSD(rawChangeUsd);
               changeKhr = new Decimal(0);
               settlementRoundingAdjustment = changeUsd.minus(rawChangeUsd);
@@ -611,6 +614,22 @@ export class SalesService {
     actor: User,
     headerIdemKey?: string,
   ) {
+    if (this.registersService) {
+      const registerEnabled = this.platformService
+        ? await this.platformService.isFeatureEnabled('pos_register')
+        : true;
+      if (registerEnabled) {
+        const openShift = await this.registersService.getOpenShift();
+        if (!openShift) {
+          throw new ConflictException({
+            statusCode: 409,
+            code: 'REGISTER_CLOSED',
+            message: 'Cash register is closed. Please open the daily register before processing exchanges.',
+          });
+        }
+      }
+    }
+
     const idempotencyKey = (dto.idempotency_key || headerIdemKey || '').trim() || null;
     if (!idempotencyKey) {
       throw new BadRequestException('Exchange operation key (Idempotency-Key) is required');
@@ -886,7 +905,7 @@ export class SalesService {
                 changeUsd = roundUSD(excessUsd);
                 settlementRoundingAdjustment = changeUsd.minus(excessUsd);
               } else {
-                const rawChangeKhr = excessUsd.times(FX_RATE);
+                const rawChangeKhr = excessUsd.times(exchangeRate);
                 changeKhr = roundKHR(rawChangeKhr);
                 settlementRoundingAdjustment = changeKhr.minus(rawChangeKhr);
               }
@@ -899,7 +918,7 @@ export class SalesService {
             }
             settlementCurrency = 'KHR';
             payableAmount = additionalTotalKhr;
-            const totalTenderedKhr = tenderedUsd.times(FX_RATE).plus(tenderedKhr);
+            const totalTenderedKhr = tenderedUsd.times(exchangeRate).plus(tenderedKhr);
             if (totalTenderedKhr.lessThan(additionalTotalKhr)) {
               throw new BadRequestException(
                 `Insufficient additional tender: difference is $${additionalPaymentUsd.toFixed(2)} (៛${additionalTotalKhr.toFixed(0)}), tendered ៛${totalTenderedKhr.toFixed(0)}`,
@@ -908,7 +927,7 @@ export class SalesService {
             const excessKhr = Decimal.max(0, totalTenderedKhr.minus(additionalTotalKhr));
             if (excessKhr.gt(0)) {
               if (changeCurrency === 'USD') {
-                const rawChangeUsd = excessKhr.div(FX_RATE);
+                const rawChangeUsd = excessKhr.div(exchangeRate);
                 changeUsd = roundUSD(rawChangeUsd);
                 settlementRoundingAdjustment = changeUsd.minus(rawChangeUsd);
               } else {

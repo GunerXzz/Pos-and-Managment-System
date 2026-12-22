@@ -101,8 +101,8 @@
                 </span>
               </td>
               <td class="py-3.5 px-5 font-mono font-medium text-xs">
-                <span :class="adj.type === 'addition' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'">
-                  {{ adj.type === 'addition' ? '+' : '-' }}{{ adj.quantity }} {{ adj.unit }}
+                <span :class="isPositiveAdj(adj) ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'">
+                  {{ isPositiveAdj(adj) ? '+' : '-' }}{{ Math.abs(Number(adj.quantity)) }} {{ adj.unit }}
                 </span>
               </td>
               <td class="py-3.5 px-5 text-xs text-stone-600 dark:text-stone-300">

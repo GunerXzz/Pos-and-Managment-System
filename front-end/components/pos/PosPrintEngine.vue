@@ -14,7 +14,7 @@
         <div v-if="storeLogo" class="w-12 h-12 mx-auto mb-1 rounded flex items-center justify-center">
           <img :src="storeLogo" :alt="storeNameEn" class="max-w-full max-h-full object-contain" />
         </div>
-        <h2 class="font-bold text-base mb-0.5 font-serif">{{ storeNameEn }}</h2>
+        <h2 class="font-bold text-base mb-0.5 font-sans">{{ storeNameEn }}</h2>
         <p class="text-xs">{{ storeNameKm }}</p>
         <p class="text-[10px] text-stone-600">{{ storeAddress }}</p>
         <p class="text-[10px] text-stone-600">Tel: {{ storePhone }}</p>

@@ -260,9 +260,10 @@
     <!-- NOT FOUND -->
     <div v-else class="flex-grow flex items-center justify-center p-8 print:hidden">
       <CommonEntityNotFound
-        entity-name="Sale Invoice"
-        back-path="/sales"
-        back-label="Return to Sales List"
+        title="Invoice Not Found"
+        message="This sales invoice does not exist or you do not have permission to view it."
+        back-route="/sales"
+        back-text="Back to Sales Ledger"
       />
     </div>
 
@@ -290,7 +291,7 @@
           <div class="flex gap-2">
             <select
               v-model.number="selectedExchangeProductId"
-              class="flex-1 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs"
+              class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50/70 dark:bg-stone-900 text-xs font-medium text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40 focus:border-[#C5A059] transition"
             >
               <option :value="null" disabled>Select replacement product…</option>
               <option v-for="p in products" :key="p.id" :value="p.id">
@@ -397,7 +398,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import Decimal from 'decimal.js'
 import { canSubmitCashTender, checkoutTotals, roundUSD } from '~/utils/saleWorkflow'
 import { useRoute, useRouter } from 'vue-router'
@@ -409,13 +410,18 @@ import { printA5InvoiceIsolated } from '~/utils/invoicePrint'
 const route = useRoute()
 const router = useRouter()
 const {
-  products, sales, createSaleExchange, processSaleReturn, requestRefund, fetchRefundRequests,
-  approveRefundRequest, rejectRefundRequest, executeRefundRequest,
-  fetchSale, refreshCatalog, currentUser, recordInvoicePrint
+  products, sales, createSaleExchange, fetchRefundRequests,
+  fetchSale, refreshCatalog, currentUser, recordInvoicePrint,
+  storeSettings, fetchExchangeRate
 } = usePosState()
 const { showAlert } = useUiAlert()
 const { storeNameEn, storeNameKm, storeAddress, storePhone } = useStoreBranding()
 const { isFeatureEnabled } = usePlatformConfig()
+
+const activeExchangeRate = computed(() => Number(storeSettings.value?.exchangeRate) || 4100)
+onMounted(() => {
+  void fetchExchangeRate().catch(() => null)
+})
 
 const canManageSales = computed(() => ['ADMIN', 'CASHIER', 'PLATFORM_OWNER'].includes(currentUser.value?.role))
 const isAdmin = computed(() => ['ADMIN', 'PLATFORM_OWNER'].includes(currentUser.value?.role))
@@ -520,6 +526,7 @@ const openExchangeModal = () => {
     exchangeOperationKey.value = existingKey || Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('')
     sessionStorage.setItem(getExchangeStorageKey(sale.value.id), exchangeOperationKey.value)
   }
+  void fetchExchangeRate().catch(() => null)
   exchangeItems.value = []
   selectedExchangeProductId.value = null
   exchangeReason.value = ''
@@ -543,10 +550,10 @@ const addExchangeItem = () => {
 }
 
 const exchangeOriginalValue = computed(() => sale.value ? roundUSD(sale.value.amount_paid ?? sale.value.total ?? 0).toNumber() : 0)
-const exchangeReplacementTotals = computed(() => checkoutTotals(exchangeItems.value, 0, 'percent', 4100))
+const exchangeReplacementTotals = computed(() => checkoutTotals(exchangeItems.value, 0, 'percent', activeExchangeRate.value))
 const exchangeBelowOriginal = computed(() => exchangeItems.value.length > 0 && new Decimal(exchangeReplacementTotals.value.total).lt(exchangeOriginalValue.value))
 const exchangeAdditionalDue = computed(() => Decimal.max(0, roundUSD(new Decimal(exchangeReplacementTotals.value.total).minus(exchangeOriginalValue.value))).toNumber())
-const exchangeAdditionalDueKHR = computed(() => new Decimal(exchangeAdditionalDue.value).times(4100).div(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).times(100).toNumber())
+const exchangeAdditionalDueKHR = computed(() => new Decimal(exchangeAdditionalDue.value).times(activeExchangeRate.value).div(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).times(100).toNumber())
 
 const canSubmitExchange = computed(() => {
   if (!exchangeItems.value.length || exchangeBelowOriginal.value) return false
@@ -557,7 +564,7 @@ const canSubmitExchange = computed(() => {
   return canSubmitCashTender({
     cartTotal: exchangeAdditionalDue.value,
     cartTotalKHR: exchangeAdditionalDueKHR.value,
-    exchangeRate: 4100,
+    exchangeRate: activeExchangeRate.value,
     cashReceivedUSD: exchangeTenderUSD.value,
     cashReceivedKHR: exchangeTenderKHR.value,
   })
@@ -572,7 +579,7 @@ const submitExchange = async () => {
       items: exchangeItems.value.map(i => ({ product_id: i.product_id, quantity: Number(i.quantity) })),
       reason: exchangeReason.value.trim() || 'Item exchange',
       expected_additional_usd: exchangeAdditionalDue.value,
-      exchange_rate: 4100,
+      exchange_rate: activeExchangeRate.value,
       ...(exchangeAdditionalDue.value > 0
         ? exchangePaymentMethod.value === 'khqr'
           ? { payment_method: 'khqr', khqr_confirmed: true }
@@ -608,154 +615,13 @@ const submitExchange = async () => {
   }
 }
 
-// Return Modal
-const showReturnModal = ref(false)
-const returnItemsState = ref([])
-const submittingReturn = ref(false)
-const returnOperationKey = ref('')
-const returnPayoutCurrency = ref('USD')
-
-const getReturnStorageKey = (id) => `pidan_pending_return_${id}`
-
-const openReturnModal = () => {
-  if (!sale.value) return
-  returnPayoutCurrency.value = sale.value.settlement_currency === 'KHR' ? 'KHR' : 'USD'
-  if (import.meta.client) {
-    const existingKey = sessionStorage.getItem(getReturnStorageKey(sale.value.id))
-    returnOperationKey.value = existingKey || Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('')
-    sessionStorage.setItem(getReturnStorageKey(sale.value.id), returnOperationKey.value)
-  }
-  returnItemsState.value = sale.value.items.map(item => {
-    return {
-      ...item,
-      previously_returned: item.returned_quantity || 0,
-      maxReturnable: remainingQuantity(item),
-      returnQty: 0
+watch(
+  () => [route.query.action, sale.value?.id],
+  ([action, id]) => {
+    if (action === 'return' && id && canManageSales.value && sale.value?.invoice_status !== 'RETURN' && !showExchangeModal.value) {
+      openExchangeModal()
     }
-  })
-  showReturnModal.value = true
-}
-
-const refund = computed(() => {
-  const invoice = sale.value
-  return refundPreview(returnItemsState.value, invoice?.exchange_rate ?? 0, invoice ? {
-    paid: invoice.amount_paid ?? invoice.total,
-    refunded: invoice.returned_total ?? 0
-  } : undefined)
-})
-const canReturn = computed(() => {
-  const lines = returnLines(returnItemsState.value)
-  return lines.length > 0 && returnItemsState.value.every(item => Number(item.returnQty) <= item.maxReturnable)
-})
-
-const submitReturn = async () => {
-  const invoice = sale.value
-  if (!invoice || submittingReturn.value || !canReturn.value) return
-
-  submittingReturn.value = true
-  try {
-    if (isAdmin.value) {
-      const result = await processSaleReturn(
-        invoice.id,
-        returnLines(returnItemsState.value),
-        undefined,
-        returnOperationKey.value || undefined,
-        returnPayoutCurrency.value
-      )
-      if (import.meta.client) {
-        sessionStorage.removeItem(getReturnStorageKey(invoice.id))
-      }
-      returnOperationKey.value = ''
-      loadedSale.value = result.sale
-      showReturnModal.value = false
-      void refreshCatalog().catch(() => {})
-      if (result.payout_currency === 'KHR') {
-        await showAlert(formatRefundCompletionMessage(result), 'Refund Completed', 'success')
-      } else {
-        await showAlert(`Refund of $${result.total_refund.toFixed(2)} recorded.`, 'Return Processed', 'success')
-      }
-    } else {
-      const createdReq = await requestRefund(
-        invoice.id,
-        returnLines(returnItemsState.value),
-        'Customer return',
-        returnOperationKey.value || undefined,
-        returnPayoutCurrency.value
-      )
-      if (import.meta.client) {
-        sessionStorage.removeItem(getReturnStorageKey(invoice.id))
-      }
-      returnOperationKey.value = ''
-      showReturnModal.value = false
-      await reloadRefundRequests(invoice.id)
-      const reqLabel = createdReq.payout_currency === 'KHR'
-        ? `៛${Number(createdReq.authorized_payout_amount ?? 0).toLocaleString()} ($${Number(createdReq.authorized_amount).toFixed(2)})`
-        : `$${Number(createdReq.authorized_amount).toFixed(2)}`
-      await showAlert(`Refund request #${createdReq.id} (${reqLabel}) submitted for administrator approval.`, 'Refund Request Submitted', 'success')
-    }
-  } catch (error) {
-    if (error?.statusCode === 400 || error?.statusCode === 409) {
-      if (import.meta.client) sessionStorage.removeItem(getReturnStorageKey(invoice.id))
-      returnOperationKey.value = ''
-    }
-    await showAlert(error?.message || 'Try again.', 'Return Failed', 'error')
-  } finally {
-    submittingReturn.value = false
-  }
-}
-
-const handleApproveRefund = async (req) => {
-  if (!sale.value || submittingReturn.value) return
-  submittingReturn.value = true
-  try {
-    await approveRefundRequest(req.id)
-    await reloadRefundRequests(sale.value.id)
-    await showAlert(`Refund request #${req.id} approved.`, 'Approved', 'success')
-  } catch (err) {
-    await showAlert(err?.message || 'Could not approve refund request.', 'Approval Failed', 'error')
-  } finally {
-    submittingReturn.value = false
-  }
-}
-
-const handleRejectRefund = async (req) => {
-  if (!sale.value || submittingReturn.value) return
-  submittingReturn.value = true
-  try {
-    await rejectRefundRequest(req.id, 'Rejected by administrator')
-    await reloadRefundRequests(sale.value.id)
-    await showAlert(`Refund request #${req.id} rejected.`, 'Rejected', 'info')
-  } catch (err) {
-    await showAlert(err?.message || 'Could not reject refund request.', 'Rejection Failed', 'error')
-  } finally {
-    submittingReturn.value = false
-  }
-}
-
-const handleExecuteRefund = async (req) => {
-  if (!sale.value || submittingReturn.value) return
-  const execStorageKey = `pidan_exec_refund_${req.id}`
-  let execKey = import.meta.client ? sessionStorage.getItem(execStorageKey) : ''
-  if (!execKey) {
-    execKey = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('')
-    if (import.meta.client) sessionStorage.setItem(execStorageKey, execKey)
-  }
-  submittingReturn.value = true
-  try {
-    const res = await executeRefundRequest(req.id, execKey)
-    if (import.meta.client) sessionStorage.removeItem(execStorageKey)
-    loadedSale.value = res.sale
-    await reloadRefundRequests(sale.value.id)
-    void refreshCatalog().catch(() => {})
-    await showAlert(formatRefundCompletionMessage(res), 'Refund Completed', 'success')
-  } catch (err) {
-    if (err?.statusCode === 409) {
-      if (import.meta.client) sessionStorage.removeItem(execStorageKey)
-      await reloadRefundRequests(sale.value.id)
-    }
-    await showAlert(err?.message || 'Could not execute refund.', 'Execution Failed', 'error')
-  } finally {
-    submittingReturn.value = false
-  }
-}
+  },
+  { immediate: true }
+)
 </script>

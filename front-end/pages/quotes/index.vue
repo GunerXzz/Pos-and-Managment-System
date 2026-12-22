@@ -8,10 +8,10 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-2xl md:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight">
-          Quotations &amp; Sample Invoices
+          {{ $t('quotes.title') }}
         </h1>
         <p class="text-xs md:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-          Create formal A5 price estimates without deducting stock, and load approved quotes directly into POS.
+          {{ $t('quotes.subtitle') }}
         </p>
       </div>
 
@@ -22,7 +22,7 @@
           :disabled="loading"
           class="px-4 py-2.5 rounded-full border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#1C181C] text-xs font-bold text-stone-700 dark:text-stone-200 hover:border-stone-400 transition cursor-pointer disabled:opacity-50"
         >
-          {{ loading ? 'Refreshing...' : 'Refresh' }}
+          {{ loading ? '...' : $t('quotes.refresh') }}
         </button>
 
         <button
@@ -35,7 +35,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          <span>New Quotation</span>
+          <span>{{ $t('quotes.new_quotation') }}</span>
         </button>
       </div>
     </div>
@@ -48,7 +48,7 @@
     <section class="bg-white dark:bg-[#1C181C] rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-xs overflow-hidden">
       <div class="px-5 py-4 border-b border-stone-200/80 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-extrabold text-stone-900 dark:text-white">Saved Quotations</h2>
+          <h2 class="text-base font-extrabold text-stone-900 dark:text-white">{{ $t('quotes.saved_quotations') }}</h2>
           <p class="text-xs text-stone-500 dark:text-stone-400">
             {{ filteredQuotes.length }} {{ filteredQuotes.length === 1 ? 'quotation' : 'quotations' }}
           </p>
@@ -57,7 +57,7 @@
         <input
           v-model="searchFilter"
           type="text"
-          placeholder="Search quote ID or customer..."
+          :placeholder="$t('quotes.search_placeholder')"
           class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50/70 dark:bg-stone-900/70 text-xs text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40 focus:border-[#C5A059]"
         />
       </div>
@@ -67,9 +67,9 @@
       </div>
 
       <div v-else-if="!filteredQuotes.length" class="p-10 text-center space-y-2">
-        <p class="text-sm font-bold text-stone-700 dark:text-stone-200">No quotations yet</p>
+        <p class="text-sm font-bold text-stone-700 dark:text-stone-200">{{ $t('quotes.no_quotations') }}</p>
         <p class="text-xs text-stone-500 dark:text-stone-400">
-          Click "New Quotation" to prepare a formal A5 sample invoice for a customer.
+          {{ $t('quotes.no_quotations_sub') }}
         </p>
       </div>
 
@@ -129,7 +129,7 @@
                     :to="`/print/quote?id=${q.id}`"
                     class="px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 hover:border-[#C5A059] text-[11px] font-bold text-stone-700 dark:text-stone-200 transition"
                   >
-                    Print A5
+                    {{ $t('quotes.print_a5') }}
                   </NuxtLink>
 
                   <button
@@ -138,7 +138,7 @@
                     @click="loadIntoPos(q)"
                     class="px-2.5 py-1.5 rounded-lg bg-[#7A1A24] hover:bg-[#94222E] text-white text-[11px] font-bold transition cursor-pointer"
                   >
-                    Load into POS
+                    {{ $t('quotes.load_into_pos') }}
                   </button>
 
                   <button
@@ -173,7 +173,7 @@
         <div class="px-6 py-4 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0">
           <div>
             <h3 class="text-base font-extrabold text-stone-900 dark:text-white">
-              Create New Quotation (Sample Invoice)
+              {{ $t('quotes.create_title') }}
             </h3>
             <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
               Active exchange rate: $1 = ៛{{ formatKhr(activeExchangeRate) }} · Does not deduct inventory
@@ -203,7 +203,7 @@
           <!-- Customer & Validity Info -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Customer Name</label>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">{{ $t('quotes.customer_name') }}</label>
               <input
                 v-model="form.customer_name"
                 type="text"
@@ -212,7 +212,7 @@
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Phone Number</label>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">{{ $t('quotes.phone') }}</label>
               <input
                 v-model="form.customer_phone"
                 type="text"
@@ -221,7 +221,7 @@
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Customer Address</label>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">{{ $t('quotes.address') }}</label>
               <input
                 v-model="form.customer_address"
                 type="text"
@@ -230,7 +230,7 @@
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Valid Until</label>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">{{ $t('quotes.valid_until') }}</label>
               <input
                 v-model="form.valid_until"
                 type="date"
@@ -401,7 +401,7 @@
             @click="submitQuote(false)"
             class="px-4 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-bold text-stone-800 dark:text-stone-100 hover:border-[#C5A059] transition cursor-pointer disabled:opacity-50"
           >
-            {{ saving ? 'Saving...' : 'Save Quotation' }}
+            {{ saving ? '...' : $t('quotes.save_quote') }}
           </button>
           <button
             type="button"
@@ -409,7 +409,7 @@
             @click="submitQuote(true)"
             class="px-5 py-2.5 rounded-xl bg-[#7A1A24] hover:bg-[#94222E] text-white text-xs font-bold shadow-sm transition cursor-pointer btn-press disabled:opacity-50"
           >
-            {{ saving ? 'Saving...' : 'Save & Preview A5' }}
+            {{ saving ? '...' : $t('quotes.save_and_preview') }}
           </button>
         </div>
       </div>

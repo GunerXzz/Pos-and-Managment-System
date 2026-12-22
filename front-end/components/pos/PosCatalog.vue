@@ -94,7 +94,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
           </svg>
         </div>
-        <h3 class="font-serif font-bold text-base text-stone-800 dark:text-stone-200">No Silk Fabrics Found</h3>
+        <h3 class="font-sans font-bold text-base text-stone-800 dark:text-stone-200">No Silk Fabrics Found</h3>
         <p class="text-xs text-stone-500 max-w-sm mt-1">
           No products match "{{ searchQuery }}" in this category or color filter.
         </p>

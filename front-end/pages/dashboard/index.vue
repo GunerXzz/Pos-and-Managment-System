@@ -77,10 +77,11 @@
             :class="isRegisterOpen ? 'bg-emerald-500' : 'bg-amber-500'"
             class="w-2 h-2 rounded-full shrink-0"
           />
-          <span>{{ isRegisterOpen ? 'Register Open · Close' : 'Register Closed · Open' }}</span>
+          <span>{{ isRegisterOpen ? $t('registers.register_open_pill') : $t('registers.register_closed_pill') }}</span>
         </button>
 
         <button
+          v-if="currentUser?.role !== 'AUDITOR'"
           type="button"
           data-testid="dashboard-open-pos-btn"
           @click="handleOpenPosClick"
@@ -108,7 +109,7 @@
           >
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          <span>Open POS</span>
+          <span>{{ $t('registers.open_pos') }}</span>
         </button>
       </div>
     </div>
@@ -606,7 +607,7 @@ onUnmounted(() => {
   }
 })
 
-const { products, sales } = usePosState()
+const { products, sales, currentUser } = usePosState()
 const { isRegisterOpen, isRegisterEnforced, canOperateRegister } = useRegister()
 const api = useApi()
 

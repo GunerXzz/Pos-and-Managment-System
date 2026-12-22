@@ -49,6 +49,12 @@ export const usePosSession = () => {
     adjustments.value = []
     activeCompletedInvoice.value = null
     storeSettings.value.cashierName = 'Staff'
+    useState<boolean>('pos_register_is_open', () => false).value = false
+    useState<any>('pos_register_current_shift', () => null).value = null
+    useState<any[]>('pos_register_history', () => []).value = []
+    useState<boolean>('pos_register_loaded', () => false).value = false
+    useState<any[]>('pos_quotes_list', () => []).value = []
+    useState<any>('pos_pending_quote_handoff', () => null).value = null
   }
 
   return {

@@ -107,6 +107,15 @@ export class CatalogService {
         errors: { code: ['Unit code already exists'] },
       });
     }
+    if (dto.base_unit !== undefined && dto.base_unit !== null) {
+      if (dto.base_unit === id) {
+        throw new BadRequestException('A unit cannot reference itself as its base unit');
+      }
+      const baseUnit = await this.unitRepo.findOne({ where: { id: dto.base_unit, isActive: true } });
+      if (!baseUnit) {
+        throw new BadRequestException('Selected base unit does not exist');
+      }
+    }
     unit.name = dto.name.trim();
     unit.code = dto.code.trim();
     unit.baseUnitId = dto.base_unit ?? null;
@@ -166,6 +175,12 @@ export class CatalogService {
         errors: { code: ['Category code already exists'] },
       });
     }
+    if (dto.parent_id !== undefined && dto.parent_id !== null) {
+      const parentCat = await this.catRepo.findOne({ where: { id: dto.parent_id, isActive: true } });
+      if (!parentCat) {
+        throw new BadRequestException('Selected parent category does not exist');
+      }
+    }
     const saved = await this.catRepo.save(
       this.catRepo.create({
         code: dto.code.trim(),
@@ -200,6 +215,15 @@ export class CatalogService {
         message: 'Duplicate category code',
         errors: { code: ['Category code already exists'] },
       });
+    }
+    if (dto.parent_id !== undefined && dto.parent_id !== null) {
+      if (dto.parent_id === id) {
+        throw new BadRequestException('A category cannot reference itself as its parent');
+      }
+      const parentCat = await this.catRepo.findOne({ where: { id: dto.parent_id, isActive: true } });
+      if (!parentCat) {
+        throw new BadRequestException('Selected parent category does not exist');
+      }
     }
     cat.code = dto.code.trim();
     cat.name = dto.name.trim();

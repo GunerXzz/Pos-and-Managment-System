@@ -9,7 +9,7 @@
       <!-- Top Row: Section Title, Items Badge, Clear Action -->
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <h2 class="font-serif font-bold text-sm text-stone-900 dark:text-stone-100 uppercase tracking-wider">
+          <h2 class="font-sans font-bold text-sm text-stone-900 dark:text-stone-100 uppercase tracking-wider">
             Current Order
           </h2>
           <span v-if="cart.length > 0" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-atelier-gold/20 text-atelier-goldDark dark:text-atelier-gold border border-atelier-gold/30 font-mono">
@@ -117,7 +117,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
           </svg>
         </div>
-        <h3 class="font-serif font-bold text-base text-stone-700 dark:text-stone-300">
+        <h3 class="font-sans font-bold text-base text-stone-700 dark:text-stone-300">
           Order is Empty
         </h3>
         <p class="text-xs text-stone-500 mt-1 max-w-xs leading-relaxed">
@@ -213,7 +213,7 @@
             <div v-if="checkoutLineAmounts(cartItem).discount.gt(0)" class="text-[10px] text-stone-400 line-through font-mono tabular-nums">
               ${{ checkoutLineAmounts(cartItem).gross.toFixed(2) }}
             </div>
-            <div class="font-serif font-bold text-sm text-atelier-red dark:text-atelier-gold tabular-nums">
+            <div class="font-sans font-bold text-sm text-atelier-red dark:text-atelier-gold tabular-nums">
               ${{ checkoutLineAmounts(cartItem).net.toFixed(2) }}
             </div>
           </div>
@@ -328,7 +328,7 @@
       <!-- Total Calculation -->
       <div class="pt-2 border-t border-dashed border-atelier-border dark:border-atelier-borderDark flex items-baseline justify-between">
         <div>
-          <span class="font-serif font-bold text-sm text-stone-900 dark:text-stone-100 uppercase tracking-wider block">
+          <span class="font-sans font-bold text-sm text-stone-900 dark:text-stone-100 uppercase tracking-wider block">
             Total Due
           </span>
           <span class="text-[10px] text-stone-400">
@@ -336,7 +336,7 @@
           </span>
         </div>
         <div class="text-right">
-          <div class="font-serif font-bold text-2xl text-atelier-red dark:text-atelier-gold leading-none tabular-nums">
+          <div class="font-sans font-bold text-2xl text-atelier-red dark:text-atelier-gold leading-none tabular-nums">
             ${{ cartTotal.toFixed(2) }}
           </div>
           <div class="font-mono font-bold text-xs text-stone-500 dark:text-stone-400 mt-1 tabular-nums">

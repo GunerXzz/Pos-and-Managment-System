@@ -1,5 +1,6 @@
 <template>
-  <div class="p-4 md:p-8 min-h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-800 dark:text-stone-200">
+  <CommonModuleLocked v-if="!isFeatureEnabled('adjustments')" module-name="Stock Adjustments" />
+  <div v-else class="p-4 md:p-8 min-h-full flex flex-col bg-[#F6F3EE] dark:bg-[#121013] text-stone-800 dark:text-stone-200">
     <div v-if="!currentAdj" class="my-auto">
       <CommonEntityNotFound
         title="Adjustment Record Not Found"
@@ -58,7 +59,7 @@
                 {{ currentAdj.type }}
               </span>
               <span class="text-lg font-bold font-mono">
-                {{ currentAdj.type === 'addition' ? '+' : '-' }}{{ currentAdj.quantity }} {{ currentAdj.unit }}
+                {{ isPositiveAdj(currentAdj) ? '+' : '-' }}{{ Math.abs(Number(currentAdj.quantity)) }} {{ currentAdj.unit }}
               </span>
             </div>
           </div>
@@ -82,13 +83,21 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { usePosState } from '~/composables/usePosState'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 
 const route = useRoute()
 const { adjustments } = usePosState()
+const { isFeatureEnabled } = usePlatformConfig()
 
 const adjId = computed(() => Number(route.query.id))
 const currentAdj = computed(() => {
   if (!adjId.value) return null
   return adjustments.value.find(a => a.id === adjId.value) || null
 })
+const isPositiveAdj = (adj) => {
+  if (adj?.signed_quantity !== undefined && adj?.signed_quantity !== null) {
+    return Number(adj.signed_quantity) >= 0
+  }
+  return adj?.type === 'addition'
+}
 </script>

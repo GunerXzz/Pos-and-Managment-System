@@ -15,10 +15,10 @@
       <div class="px-6 py-4 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between">
         <div>
           <h3 id="rateModalHeading" class="text-base font-extrabold text-stone-900 dark:text-white">
-            USD ⇄ KHR Exchange Rate
+            {{ $t('exchange.title') }}
           </h3>
           <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-            Choose National Bank of Cambodia (NBC) official rate or enter a custom rate.
+            {{ $t('exchange.subtitle') }}
           </p>
         </div>
         <button
@@ -54,14 +54,14 @@
             class="p-3.5 rounded-2xl border text-left transition cursor-pointer"
           >
             <div class="flex items-center justify-between mb-1">
-              <span class="text-xs font-extrabold text-stone-900 dark:text-white">NBC Official</span>
+              <span class="text-xs font-extrabold text-stone-900 dark:text-white">{{ $t('exchange.nbc_official') }}</span>
               <span
                 :class="selectedMode === 'nbc' ? 'bg-[#8B263E]' : 'bg-stone-300 dark:bg-stone-700'"
                 class="w-2.5 h-2.5 rounded-full"
               />
             </div>
             <p class="text-[11px] text-stone-500 dark:text-stone-400 leading-snug">
-              Exact daily National Bank of Cambodia rate
+              {{ $t('exchange.nbc_desc') }}
             </p>
           </button>
 
@@ -74,14 +74,14 @@
             class="p-3.5 rounded-2xl border text-left transition cursor-pointer"
           >
             <div class="flex items-center justify-between mb-1">
-              <span class="text-xs font-extrabold text-stone-900 dark:text-white">Manual Input</span>
+              <span class="text-xs font-extrabold text-stone-900 dark:text-white">{{ $t('exchange.manual_input') }}</span>
               <span
                 :class="selectedMode === 'manual' ? 'bg-[#8B263E]' : 'bg-stone-300 dark:bg-stone-700'"
                 class="w-2.5 h-2.5 rounded-full"
               />
             </div>
             <p class="text-[11px] text-stone-500 dark:text-stone-400 leading-snug">
-              Set your own boutique KHR per USD rate
+              {{ $t('exchange.manual_desc') }}
             </p>
           </button>
         </div>
@@ -101,7 +101,7 @@
                   $1 = ៛{{ formatKhr(details.nbc_rate) }}
                 </template>
                 <span v-else class="text-sm font-sans font-semibold text-amber-600 dark:text-amber-400">
-                  Not synced yet
+                  {{ $t('exchange.not_synced') }}
                 </span>
               </p>
               <p v-if="details?.nbc_synced_at" class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
@@ -116,7 +116,7 @@
               :disabled="syncing"
               class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-50 shrink-0"
             >
-              {{ syncing ? 'Syncing...' : 'Sync NBC Now' }}
+              {{ syncing ? '...' : $t('exchange.sync_nbc_now') }}
             </button>
           </div>
         </div>
@@ -167,10 +167,10 @@
           </button>
           <button
             type="submit"
-            :disabled="saving || (selectedMode === 'manual' && !isValidManualRate)"
+            :disabled="saving || (selectedMode === 'manual' && !isValidManualRate) || (selectedMode === 'nbc' && !details?.nbc_rate)"
             class="px-5 py-2.5 rounded-xl bg-[#8B263E] hover:bg-[#721F32] text-white text-xs font-bold transition cursor-pointer shadow-xs btn-press disabled:opacity-50"
           >
-            {{ saving ? 'Saving...' : (selectedMode === 'nbc' ? 'Use NBC Rate' : 'Save Manual Rate') }}
+            {{ saving ? '...' : (selectedMode === 'nbc' ? $t('exchange.use_nbc_rate') : $t('exchange.save_manual_rate')) }}
           </button>
         </div>
       </div>

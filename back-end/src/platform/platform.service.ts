@@ -25,7 +25,7 @@ const CACHE_TTL_MS = 30_000;
 const HEX_COLOR_REGEX = /^#[0-9A-Fa-f]{6}$/;
 const RELATIVE_LOGO_PATH_REGEX = /^\/[A-Za-z0-9._\-\/]+$/;
 const DATA_URL_LOGO_REGEX =
-  /^data:image\/(png|jpeg|webp|svg\+xml);base64,([A-Za-z0-9+/=\s]+)$/;
+  /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=\s]+)$/;
 const MAX_LOGO_BYTES = 1.5 * 1024 * 1024; // 1.5 MB
 
 const FEATURE_KEY_SET = new Set<string>(FEATURE_KEYS);

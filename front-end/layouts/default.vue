@@ -336,6 +336,7 @@ const accessDenied = computed(() =>
   || (route.path === '/pos' && currentUser.value?.role === 'AUDITOR')
   || (route.path === '/adjustments/add' && currentUser.value?.role === 'CASHIER')
   || (/^\/inventory\/(add|edit)\/?$/.test(route.path) && currentUser.value?.role === 'CASHIER')
+  || (/^\/(categories|units|colors)\/(add|edit)\/?$/.test(route.path) && ['CASHIER', 'AUDITOR'].includes(currentUser.value?.role || ''))
 )
 
 async function loadWorkspace() {
@@ -456,13 +457,14 @@ const localizedPageTitle = computed(() => {
   if (path.startsWith('/colors')) return t('nav.colors')
   if (path.startsWith('/adjustments')) return t('nav.adjustments')
   if (path.startsWith('/sales')) return t('nav.sales')
-  if (path.startsWith('/quotes')) return 'Quotations'
-  if (path.startsWith('/registers')) return 'Register Shifts'
+  if (path.startsWith('/quotes')) return t('nav.quotations')
+  if (path.startsWith('/registers')) return t('nav.registers')
+  if (path.startsWith('/history')) return t('nav.universal_history')
   if (path.startsWith('/reports')) return t('nav.reports')
   if (path.startsWith('/users')) return t('nav.users')
   if (path.startsWith('/groups')) return t('nav.roles_groups')
   if (path.startsWith('/activity-logs')) return t('nav.activity_logs')
-  if (path.startsWith('/platform-admin')) return 'Platform Control'
+  if (path.startsWith('/platform-admin')) return t('nav.platform_control')
   return t('nav.dashboard')
 })
 

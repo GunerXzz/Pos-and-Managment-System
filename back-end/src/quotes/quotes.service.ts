@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -166,6 +167,9 @@ export class QuotesService {
     const builtItems: Partial<QuoteItem>[] = [];
 
     for (const raw of dto.items) {
+      if (raw.product_id && !productMap.has(raw.product_id)) {
+        throw new BadRequestException(`Referenced product ID ${raw.product_id} does not exist.`);
+      }
       const product = raw.product_id ? productMap.get(raw.product_id) : undefined;
       const name = (raw.name || product?.name || '').trim();
       if (!name) {
@@ -233,7 +237,7 @@ export class QuotesService {
       exchangeRate: rateDec.toFixed(2),
       subtotal: grossSubtotal.toFixed(2),
       itemDiscounts: totalItemDiscounts.toFixed(2),
-      globalDiscount: globalDiscAmount.toFixed(2),
+      globalDiscount: globalDiscInput.toFixed(2),
       globalDiscountType: globalDiscType,
       total: finalTotal.toFixed(2),
       totalKhr: finalTotalKhr.toFixed(0),
@@ -275,10 +279,26 @@ export class QuotesService {
       throw new NotFoundException('Quotation not found');
     }
 
-    quote.status = dto.status;
+    const role = actor.group?.code;
+    if (role !== 'ADMIN' && role !== 'PLATFORM_OWNER' && quote.createdById !== actor.id) {
+      throw new ForbiddenException('You can only update quotations you created.');
+    }
+    if (quote.status === 'CONVERTED') {
+      throw new ConflictException('Converted quotations cannot be modified.');
+    }
+
     if (dto.converted_sale_id !== undefined) {
+      const saleRows = await this.dataSource.query(
+        'SELECT id FROM sales WHERE id = $1',
+        [dto.converted_sale_id],
+      );
+      if (Array.isArray(saleRows) && saleRows.length === 0) {
+        throw new BadRequestException(`Referenced sale ID ${dto.converted_sale_id} does not exist.`);
+      }
       quote.convertedSaleId = dto.converted_sale_id;
     }
+
+    quote.status = dto.status;
 
     const saved = await this.quoteRepo.save(quote);
 
@@ -309,6 +329,9 @@ export class QuotesService {
     const role = actor.group?.code;
     if (role !== 'ADMIN' && role !== 'PLATFORM_OWNER' && quote.createdById !== actor.id) {
       throw new ForbiddenException('You can only delete quotations you created.');
+    }
+    if (quote.status === 'CONVERTED') {
+      throw new ConflictException('Converted quotations cannot be deleted.');
     }
 
     await this.quoteRepo.remove(quote);

@@ -14,16 +14,17 @@
         </svg>
       </button>
 
-      <div class="w-10 h-10 rounded-xl bg-atelier-red text-atelier-gold flex items-center justify-center font-serif font-black text-sm shadow-sm border border-atelier-gold/40 shrink-0">
-        PK
+      <div class="w-10 h-10 rounded-xl bg-atelier-red text-atelier-gold flex items-center justify-center font-sans font-black text-sm shadow-sm border border-atelier-gold/40 shrink-0 overflow-hidden">
+        <img v-if="storeLogo" :src="storeLogo" :alt="storeNameEn" class="w-full h-full object-contain p-1 bg-white/90" />
+        <span v-else>{{ brandInitials }}</span>
       </div>
       <div class="min-w-0">
         <div class="flex items-center gap-1.5 md:gap-2">
-          <h1 class="font-serif font-bold text-sm sm:text-base md:text-lg tracking-wider text-atelier-red dark:text-atelier-gold uppercase leading-tight truncate">
-            Pidan Khmer Silk
+          <h1 class="font-sans font-bold text-sm sm:text-base md:text-lg tracking-wider text-atelier-red dark:text-atelier-gold uppercase leading-tight truncate">
+            {{ storeNameEn }}
           </h1>
-          <span class="hidden sm:inline-block text-[10px] font-medium px-2 py-0.5 rounded-full bg-atelier-gold/15 text-atelier-goldDark dark:text-atelier-gold border border-atelier-gold/30">
-            ពិដានសូត្រខ្មែរ
+          <span v-if="storeNameKm" class="hidden sm:inline-block text-[10px] font-medium px-2 py-0.5 rounded-full bg-atelier-gold/15 text-atelier-goldDark dark:text-atelier-gold border border-atelier-gold/30 font-khmer">
+            {{ storeNameKm }}
           </span>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] text-stone-500 dark:text-stone-400">
@@ -160,7 +161,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useStoreBranding } from '~/composables/useStoreBranding'
+
+const { storeNameEn, storeNameKm, storeLogo } = useStoreBranding()
+const brandInitials = computed(() =>
+  (storeNameEn.value || 'PK')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part[0] || '')
+    .join('')
+    .toUpperCase()
+)
 
 defineProps<{
   searchQuery: string
@@ -197,6 +210,6 @@ defineExpose({
 })
 
 const formatKHR = (val: number) => {
-  return new Intl.NumberFormat('km-KH').format(val || 0)
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(val || 0))
 }
 </script>

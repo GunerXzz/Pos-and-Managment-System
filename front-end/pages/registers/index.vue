@@ -8,10 +8,10 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-2xl md:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight">
-          Register Shifts
+          {{ $t('registers.title') }}
         </h1>
         <p class="text-xs md:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-          Daily cash drawer opening float, blind closing counts, and over/short variance audit.
+          {{ $t('registers.subtitle') }}
         </p>
       </div>
 
@@ -22,7 +22,7 @@
           :disabled="loading"
           class="px-4 py-2.5 rounded-full border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#1C181C] text-xs font-bold text-stone-700 dark:text-stone-200 hover:border-stone-400 transition cursor-pointer disabled:opacity-50"
         >
-          {{ loading ? 'Refreshing...' : 'Refresh' }}
+          {{ loading ? '...' : $t('registers.refresh') }}
         </button>
 
         <button
@@ -36,7 +36,7 @@
           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs md:text-sm font-bold shadow-md transition-all btn-press cursor-pointer"
         >
           <span :class="isRegisterOpen ? 'bg-emerald-200' : 'bg-[#E6C98A]'" class="w-2 h-2 rounded-full" />
-          <span>{{ isRegisterOpen ? 'Close Register' : 'Open Register' }}</span>
+          <span>{{ isRegisterOpen ? $t('registers.close_register') : $t('registers.open_register') }}</span>
         </button>
       </div>
     </div>
@@ -70,7 +70,7 @@
                 v-if="currentShift.blind_mode"
                 class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300"
               >
-                Blind Close Active
+                {{ $t('registers.blind_close_active') }}
               </span>
             </div>
             <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
@@ -85,14 +85,14 @@
           to="/pos"
           class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-[#7A1A24] hover:text-white text-xs font-bold text-stone-700 dark:text-stone-200 transition"
         >
-          Go to POS →
+          {{ $t('registers.go_to_pos') }}
         </NuxtLink>
       </div>
 
       <!-- METRIC GRID -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
-          <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400">Opening Float</p>
+          <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400">{{ $t('registers.opening_float') }}</p>
           <p class="text-base font-black font-mono tabular-nums text-stone-900 dark:text-white mt-1">
             ${{ fmtUsd(currentShift.opening_usd) }}
           </p>
@@ -102,7 +102,7 @@
         </div>
 
         <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
-          <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400">Shift Orders</p>
+          <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400">{{ $t('registers.shift_orders') }}</p>
           <p class="text-base font-black font-mono tabular-nums text-stone-900 dark:text-white mt-1">
             {{ currentShift.sales_count }}
           </p>
@@ -113,7 +113,7 @@
 
         <template v-if="currentShift.live_summary">
           <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
-            <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400">Live Expected Cash</p>
+            <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400">{{ $t('registers.live_expected_cash') }}</p>
             <p class="text-base font-black font-mono tabular-nums text-emerald-700 dark:text-emerald-300 mt-1">
               ${{ fmtUsd(currentShift.live_summary.expected_usd) }}
             </p>
@@ -123,7 +123,7 @@
           </div>
 
           <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
-            <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400">KHQR / Card Sales</p>
+            <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400">{{ $t('registers.khqr_card_sales') }}</p>
             <p class="text-base font-black font-mono tabular-nums text-stone-900 dark:text-white mt-1">
               ${{ fmtUsd(currentShift.live_summary.khqr_sales_usd + currentShift.live_summary.card_sales_usd) }}
             </p>
@@ -158,10 +158,10 @@
         </div>
         <div>
           <h2 class="text-base font-extrabold text-stone-900 dark:text-white">
-            Register is Currently Closed
+            {{ $t('registers.register_closed') }}
           </h2>
           <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-            Open the daily register with your starting USD &amp; KHR float before ringing up POS sales.
+            {{ $t('registers.register_closed_sub') }}
           </p>
         </div>
       </div>
@@ -172,7 +172,7 @@
         @click="openModal('open')"
         class="px-5 py-2.5 rounded-full bg-[#7A1A24] hover:bg-[#94222E] text-white text-xs font-bold shadow-sm transition cursor-pointer btn-press shrink-0"
       >
-        Open Register Now
+        {{ $t('registers.open_now') }}
       </button>
     </section>
 
@@ -180,7 +180,7 @@
     <section class="bg-white dark:bg-[#1C181C] rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-xs overflow-hidden">
       <div class="px-5 py-4 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between">
         <div>
-          <h2 class="text-base font-extrabold text-stone-900 dark:text-white">Shift History</h2>
+          <h2 class="text-base font-extrabold text-stone-900 dark:text-white">{{ $t('registers.shift_history') }}</h2>
           <p class="text-xs text-stone-500 dark:text-stone-400">
             {{ shiftHistory.length }} recorded {{ shiftHistory.length === 1 ? 'shift' : 'shifts' }}
           </p>
@@ -192,9 +192,9 @@
       </div>
 
       <div v-else-if="!shiftHistory.length" class="p-10 text-center space-y-2">
-        <p class="text-sm font-bold text-stone-700 dark:text-stone-200">No shifts recorded yet</p>
+        <p class="text-sm font-bold text-stone-700 dark:text-stone-200">{{ $t('registers.no_shifts') }}</p>
         <p class="text-xs text-stone-500 dark:text-stone-400">
-          Open your first register shift to begin tracking daily opening floats and cash reconciliation.
+          {{ $t('registers.no_shifts_sub') }}
         </p>
       </div>
 

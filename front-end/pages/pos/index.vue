@@ -658,27 +658,48 @@ onMounted(async () => {
     const q = pendingPosQuote.value
     pendingPosQuote.value = null
     activeSourceQuoteId.value = q.id
-    cart.value = (q.items || []).map((item, idx) => {
+    const warnings = []
+    const loadedItems = []
+    for (const [idx, item] of (q.items || []).entries()) {
       const product = item.product_id ? findProduct(item.product_id) : null
-      return {
-        ...(product || {}),
-        id: product?.id ?? item.product_id,
+      if (!product) {
+        warnings.push(`Removed missing product: ${item.product_code || ''} ${item.name}`.trim())
+        continue
+      }
+      const livePrice = Number(product.price) || 0
+      const quotedPrice = Number(item.price) || 0
+      if (livePrice !== quotedPrice) {
+        warnings.push(`Price updated for ${product.code || product.name}: $${quotedPrice.toFixed(2)} -> $${livePrice.toFixed(2)}`)
+      }
+      const reqQty = Number(item.quantity) || 1
+      if (!product.is_service && Number(product.stock) < reqQty) {
+        warnings.push(`Low/out of stock for ${product.code || product.name}: need ${reqQty}, available ${product.stock}`)
+      }
+      loadedItems.push({
+        ...product,
+        id: product.id,
         cartItemId: `quote-${q.id}-${idx}-${Date.now()}`,
-        code: item.product_code || product?.code || '',
-        name: item.name,
-        unit: item.unit || product?.unit || 'm',
-        quantity: Number(item.quantity) || 1,
-        price: Number(item.price) || Number(product?.price || 0),
+        code: product.code || item.product_code || '',
+        name: product.name || item.name,
+        unit: product.unit || item.unit || 'm',
+        quantity: reqQty,
+        price: livePrice,
         discount: Number(item.discount) || 0,
         discountType: item.discountType || 'percent',
         showDiscount: Number(item.discount) > 0
-      }
-    })
+      })
+    }
+    cart.value = loadedItems
     checkoutForm.value.customer_name = q.customer_name || ''
     checkoutForm.value.customer_phone = q.customer_phone || ''
     globalDiscount.value = Number(q.globalDiscount) || 0
     globalDiscountType.value = q.globalDiscountType || 'fixed'
-    orderNotice.value = `Loaded Quotation ${q.reference_no} into POS cart.`
+    if (warnings.length) {
+      orderNotice.value = `Loaded Quotation ${q.reference_no} with ${warnings.length} notice(s): ${warnings.join(' | ')}`
+      await showAlert(warnings.join('\n'), `Quotation ${q.reference_no} Updated`, 'warning')
+    } else {
+      orderNotice.value = `Loaded Quotation ${q.reference_no} into POS cart.`
+    }
   }
 })
 onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
@@ -780,11 +801,10 @@ const submitCheckout = async (cashierId, attempt, wasRetry) => {
     customerPhone: sale.customer_phone
   }
 
+  const convertedQuoteId = activeSourceQuoteId.value
   resetOrder()
-  if (activeSourceQuoteId.value) {
-    const qId = activeSourceQuoteId.value
-    activeSourceQuoteId.value = null
-    void updateQuoteStatus(qId, 'CONVERTED', sale.id).catch(() => {})
+  if (convertedQuoteId) {
+    void updateQuoteStatus(convertedQuoteId, 'CONVERTED', sale.id).catch(() => {})
   }
   activeCompletedInvoice.value = completedInvoice.value
   showReceiptModal.value = true
@@ -826,6 +846,7 @@ const resetOrder = () => {
   showCustomerModal.value = false
   showPrecisionCutter.value = false
   precisionItem.value = null
+  activeSourceQuoteId.value = null
 }
 
 const startNewOrder = () => {

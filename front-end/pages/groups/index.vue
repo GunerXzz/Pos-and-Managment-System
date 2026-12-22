@@ -97,7 +97,7 @@ import { usePlatformConfig } from '~/composables/usePlatformConfig'
 const { groups, deleteGroup } = usePosState()
 const { isFeatureEnabled } = usePlatformConfig()
 const { showConfirm, showAlert } = useUiAlert()
-const protectedGroupCodes = new Set(['ADMIN', 'CASHIER', 'AUDITOR'])
+const protectedGroupCodes = new Set(['ADMIN', 'CASHIER', 'AUDITOR', 'PLATFORM_OWNER'])
 
 const handleDeleteGroup = async (group) => {
   const result = await showConfirm(`Are you sure you want to delete role "${group.name}"?`, "Delete Group")

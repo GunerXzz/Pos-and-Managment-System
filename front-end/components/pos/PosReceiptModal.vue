@@ -36,7 +36,7 @@
       <!-- Receipt Content Simulation -->
       <div class="p-5 space-y-3 font-mono text-xs">
         <div class="text-center pb-3 border-b border-dashed border-stone-300 dark:border-stone-700">
-          <h4 class="font-serif font-black text-lg text-atelier-red dark:text-atelier-gold tracking-widest uppercase">
+          <h4 class="font-sans font-black text-lg text-atelier-red dark:text-atelier-gold tracking-widest uppercase">
             {{ storeNameEn }}
           </h4>
           <p class="text-[10px] text-stone-500 font-khmer">{{ storeNameKm }}</p>

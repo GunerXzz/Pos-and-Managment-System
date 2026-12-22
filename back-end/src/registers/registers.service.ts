@@ -276,7 +276,19 @@ export class RegistersService {
       openingNote: (dto.opening_note || '').trim(),
     });
 
-    const saved = await this.registerRepo.save(entity);
+    let saved: PosRegister;
+    try {
+      saved = await this.registerRepo.save(entity);
+    } catch (error: any) {
+      if (error?.code === '23505' || error?.driverError?.code === '23505') {
+        throw new ConflictException({
+          statusCode: 409,
+          code: 'REGISTER_ALREADY_OPEN',
+          message: 'A daily cash register shift is already open.',
+        });
+      }
+      throw error;
+    }
 
     await this.auditService.log({
       actorId: actor.id,
@@ -303,49 +315,71 @@ export class RegistersService {
   }
 
   async closeRegister(dto: CloseRegisterDto, actor: User) {
-    const openShift = await this.getOpenShift();
-    if (!openShift) {
-      throw new ConflictException({
-        statusCode: 409,
-        code: 'REGISTER_NOT_OPEN',
-        message: 'No open cash register shift found.',
-      });
-    }
-
     const countedUsd = new Decimal(dto.counted_usd || 0);
     const countedKhr = new Decimal(dto.counted_khr || 0);
     if (countedUsd.isNegative() || countedKhr.isNegative()) {
       throw new BadRequestException('Counted drawer cash cannot be negative.');
     }
 
-    const closedAt = new Date();
-    const metrics = await this.computeShiftMetrics(openShift, closedAt);
+    const executeClose = async (
+      findOpen: () => Promise<PosRegister | null>,
+      saveShift: (shift: PosRegister) => Promise<PosRegister>,
+    ) => {
+      const openShift = await findOpen();
+      if (!openShift) {
+        throw new ConflictException({
+          statusCode: 409,
+          code: 'REGISTER_NOT_OPEN',
+          message: 'No open cash register shift found.',
+        });
+      }
 
-    const expectedUsd = new Decimal(metrics.expected_usd);
-    const expectedKhr = new Decimal(metrics.expected_khr);
-    const varianceUsd = countedUsd.minus(expectedUsd);
-    const varianceKhr = countedKhr.minus(expectedKhr);
+      const closedAt = new Date();
+      const metrics = await this.computeShiftMetrics(openShift, closedAt);
 
-    openShift.status = 'CLOSED';
-    openShift.closedById = actor.id;
-    openShift.closedByName = actor.name || actor.username;
-    openShift.closedAt = closedAt;
-    openShift.countedUsd = countedUsd.toFixed(2);
-    openShift.countedKhr = countedKhr.toFixed(0);
-    openShift.expectedUsd = expectedUsd.toFixed(2);
-    openShift.expectedKhr = expectedKhr.toFixed(0);
-    openShift.varianceUsd = varianceUsd.toFixed(2);
-    openShift.varianceKhr = varianceKhr.toFixed(0);
-    openShift.cashSalesUsd = new Decimal(metrics.cash_sales_usd).toFixed(2);
-    openShift.cashSalesKhr = new Decimal(metrics.cash_sales_khr).toFixed(0);
-    openShift.khqrSalesUsd = new Decimal(metrics.khqr_sales_usd).toFixed(2);
-    openShift.cardSalesUsd = new Decimal(metrics.card_sales_usd).toFixed(2);
-    openShift.cashRefundsUsd = new Decimal(metrics.cash_refunds_usd).toFixed(2);
-    openShift.cashRefundsKhr = new Decimal(metrics.cash_refunds_khr).toFixed(0);
-    openShift.salesCount = metrics.sales_count;
-    openShift.closingNote = (dto.closing_note || '').trim();
+      const expectedUsd = new Decimal(metrics.expected_usd);
+      const expectedKhr = new Decimal(metrics.expected_khr);
+      const varianceUsd = countedUsd.minus(expectedUsd);
+      const varianceKhr = countedKhr.minus(expectedKhr);
 
-    const saved = await this.registerRepo.save(openShift);
+      openShift.status = 'CLOSED';
+      openShift.closedById = actor.id;
+      openShift.closedByName = actor.name || actor.username;
+      openShift.closedAt = closedAt;
+      openShift.countedUsd = countedUsd.toFixed(2);
+      openShift.countedKhr = countedKhr.toFixed(0);
+      openShift.expectedUsd = expectedUsd.toFixed(2);
+      openShift.expectedKhr = expectedKhr.toFixed(0);
+      openShift.varianceUsd = varianceUsd.toFixed(2);
+      openShift.varianceKhr = varianceKhr.toFixed(0);
+      openShift.cashSalesUsd = new Decimal(metrics.cash_sales_usd).toFixed(2);
+      openShift.cashSalesKhr = new Decimal(metrics.cash_sales_khr).toFixed(0);
+      openShift.khqrSalesUsd = new Decimal(metrics.khqr_sales_usd).toFixed(2);
+      openShift.cardSalesUsd = new Decimal(metrics.card_sales_usd).toFixed(2);
+      openShift.cashRefundsUsd = new Decimal(metrics.cash_refunds_usd).toFixed(2);
+      openShift.cashRefundsKhr = new Decimal(metrics.cash_refunds_khr).toFixed(0);
+      openShift.salesCount = metrics.sales_count;
+      openShift.closingNote = (dto.closing_note || '').trim();
+
+      return saveShift(openShift);
+    };
+
+    const saved = this.registerRepo.manager?.transaction
+      ? await this.registerRepo.manager.transaction((manager) =>
+          executeClose(
+            () =>
+              manager.findOne(PosRegister, {
+                where: { status: 'OPEN' },
+                order: { openedAt: 'DESC' },
+                lock: { mode: 'pessimistic_write' },
+              }),
+            (shift) => manager.save(PosRegister, shift),
+          ),
+        )
+      : await executeClose(
+          () => this.getOpenShift(),
+          (shift) => this.registerRepo.save(shift),
+        );
 
     await this.auditService.log({
       actorId: actor.id,

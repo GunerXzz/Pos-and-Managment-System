@@ -93,7 +93,7 @@ export const useQuotes = () => {
   }
 
   const deleteQuote = async (id: number) => {
-    await api.delete(`/quotes/${id}`)
+    await api.del(`/quotes/${id}`)
     quotes.value = quotes.value.filter((q) => q.id !== id)
   }
 

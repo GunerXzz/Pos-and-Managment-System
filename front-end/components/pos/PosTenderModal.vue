@@ -12,16 +12,16 @@
       <!-- Modal Top Header -->
       <div class="px-5 py-3.5 bg-atelier-paper/60 dark:bg-atelier-dark/60 border-b border-atelier-border dark:border-atelier-borderDark flex justify-between items-center shrink-0">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#7A1A24] to-[#C5A059] flex items-center justify-center text-white font-serif font-black text-xs shadow-xs">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#7A1A24] to-[#C5A059] flex items-center justify-center text-white font-sans font-black text-xs shadow-xs">
             PK
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h3 id="tenderModalHeading" class="font-serif font-bold text-base md:text-lg text-stone-900 dark:text-stone-100">
+              <h3 id="tenderModalHeading" class="font-sans font-bold text-base md:text-lg text-stone-900 dark:text-stone-100">
                 Fast Settlement & Receipt Preview
               </h3>
               <span class="text-[10px] font-mono font-bold bg-[#C5A059]/15 text-[#C5A059] px-2 py-0.5 rounded-full border border-[#C5A059]/30">
-                {{ completedInvoice?.invoiceNo || 'PK-00001' }}
+                DRAFT PREVIEW
               </span>
             </div>
             <p class="text-[11px] text-stone-500 dark:text-stone-400">Review invoice, customize logo/info, and print with one click</p>
@@ -87,7 +87,7 @@
               <div class="flex justify-between items-baseline">
                 <span class="text-xs text-stone-500 font-medium">Payable Amount:</span>
                 <div class="text-right">
-                  <span class="font-serif font-black text-2xl text-[#7A1A24] dark:text-[#E6C98A] block tabular-nums">
+                  <span class="font-sans font-black text-2xl text-[#7A1A24] dark:text-[#E6C98A] block tabular-nums">
                     ${{ cartTotal.toFixed(2) }}
                   </span>
                   <span class="font-mono font-bold text-xs text-stone-500 tabular-nums">
@@ -261,9 +261,9 @@
           <!-- A5 ROYAL INVOICE PREVIEW -->
           <div 
             v-if="activePrintFormat === 'a5' && isFeatureEnabled('a5_invoice')"
-            class="grow bg-stone-100 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 rounded-2xl p-2 md:p-3 overflow-y-auto max-h-[520px] flex justify-center shadow-inner"
+            class="grow bg-stone-100 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 rounded-2xl p-2 md:p-3 overflow-auto max-h-[520px] flex justify-center shadow-inner"
           >
-            <div class="w-full max-w-[480px] bg-white shadow-md rounded-xl overflow-hidden">
+            <div class="shrink-0 bg-white shadow-md rounded-xl overflow-hidden origin-top scale-[0.78] sm:scale-[0.82] -mb-[140px]">
               <InvoiceA5Invoice 
                 :invoice-data="previewInvoiceData" 
                 :exchange-rate="exchangeRate"
@@ -281,7 +281,7 @@
               <div v-if="storeLogo" class="w-12 h-12 mx-auto mb-1.5 rounded-lg overflow-hidden flex items-center justify-center">
                 <img :src="storeLogo" :alt="storeNameEn" class="max-w-full max-h-full object-contain" />
               </div>
-              <h4 class="font-serif font-black text-base text-[#7A1A24] dark:text-[#E6C98A] uppercase tracking-wider">
+              <h4 class="font-sans font-black text-base text-[#7A1A24] dark:text-[#E6C98A] uppercase tracking-wider">
                 {{ storeNameEn }}
               </h4>
               <p class="text-[10px] text-stone-500">{{ storeNameKm }}</p>
@@ -289,8 +289,8 @@
               <p class="text-[10px] text-stone-400">Tel: {{ storePhone }}</p>
               
               <div class="flex justify-between items-center text-[10px] text-stone-500 mt-2 pt-1 border-t border-dashed border-stone-300 dark:border-stone-700">
-                <span>Inv: <strong>{{ completedInvoice?.invoiceNo || 'PK-00001' }}</strong></span>
-                <span>{{ completedInvoice?.date || new Date().toLocaleDateString('en-GB') }}</span>
+                <span>Inv: <strong>DRAFT</strong></span>
+                <span>{{ new Date().toLocaleDateString('en-GB') }}</span>
               </div>
               <div class="text-left text-[10px] text-stone-500 mt-0.5">
                 Client: <strong>{{ checkoutForm.customer_name || 'Walk-in Client' }}</strong>
@@ -345,11 +345,11 @@
             <!-- Barcode / QR Section -->
             <div class="pt-3 border-t border-dashed border-stone-300 dark:border-stone-700 text-center">
               <ReceiptCode 
-                :value="completedInvoice?.invoiceNo || 'PK-00001'" 
+                value="PREVIEW" 
                 :mode="receiptCodeFormat" 
                 :barcode-height="28"
                 :qr-size="60"
-                caption="Scan for verification"
+                caption="Issued after payment confirmation"
               />
               <p class="text-[9px] text-stone-400 mt-2">{{ storeSettings?.footerNote }}</p>
             </div>
@@ -459,9 +459,9 @@ watch(() => props.modelValue, (open) => {
 
 const previewInvoiceData = computed(() => {
   return {
-    reference_no: props.completedInvoice?.invoiceNo || 'POS26/PREVIEW',
-    date: props.completedInvoice?.date || new Date().toLocaleDateString('en-GB'),
-    time: props.completedInvoice?.time || new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+    reference_no: 'DRAFT',
+    date: new Date().toLocaleDateString('en-GB'),
+    time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
     customer_name: props.checkoutForm?.customer_name || 'Walk-in Client',
     customer_phone: props.checkoutForm?.customer_phone || '',
     payment_method: paymentMethod.value === 'cash' ? 'Cash' : 'ABA / KHQR',
@@ -476,10 +476,13 @@ const previewInvoiceData = computed(() => {
       return {
         id: item.id,
         name: item.name,
+        code: item.code || '',
         price: item.price,
         quantity: item.quantity,
         unit: item.unit || 'm',
         discount: discount.toNumber(),
+        discountType: 'fixed',
+        net_line_total: net.toNumber(),
         total: net.toNumber()
       }
     })
@@ -516,7 +519,7 @@ const changeDueUSD = computed(() => {
 })
 
 const formatKHR = (val: number) => {
-  return new Intl.NumberFormat('km-KH').format(val || 0)
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(val || 0))
 }
 
 const close = () => {

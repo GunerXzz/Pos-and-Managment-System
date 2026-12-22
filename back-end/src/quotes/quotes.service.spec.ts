@@ -99,5 +99,37 @@ describe('QuotesService (Sample Invoice / Quotations)', () => {
     );
     expect(updated.status).toBe('CONVERTED');
     expect(updated.converted_sale_id).toBe(42);
+    // Converted quote cannot be modified or deleted
+    await expect(
+      service.updateStatus(created.id, { status: 'DRAFT' }, cashierActor),
+    ).rejects.toThrow();
+    await expect(service.deleteQuote(created.id, cashierActor)).rejects.toThrow();
+  });
+
+  it('stores raw percentage value for globalDiscount when globalDiscountType is percent', async () => {
+    const { service } = buildService(4100);
+    const quote = await service.createQuote(
+      {
+        items: [{ product_id: 10, quantity: 2 }], // $360 subtotal
+        global_discount: 10,
+        global_discount_type: 'percent',
+      },
+      cashierActor,
+    );
+    expect(quote.globalDiscountType).toBe('percent');
+    expect(quote.globalDiscount).toBe(10); // raw 10%, not $36
+    expect(quote.total).toBe(324); // $360 - 10% = $324
+  });
+
+  it('prevents another cashier from updating status of a quote they did not create', async () => {
+    const { service } = buildService(4100);
+    const created = await service.createQuote(
+      { items: [{ product_id: 10, quantity: 1 }] },
+      cashierActor,
+    );
+    const otherCashier = { id: 9, name: 'Other', group: { code: 'CASHIER' } } as any;
+    await expect(
+      service.updateStatus(created.id, { status: 'CANCELLED' }, otherCashier),
+    ).rejects.toThrow();
   });
 });

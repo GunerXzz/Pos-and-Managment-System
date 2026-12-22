@@ -9,7 +9,7 @@
   >
     <div class="bg-white dark:bg-atelier-card rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-atelier-border dark:border-atelier-borderDark p-5 space-y-3 text-stone-900 dark:text-stone-100">
       <div class="flex justify-between items-center border-b border-stone-200 dark:border-stone-800 pb-2">
-        <h3 id="shortcutsModalHeading" class="font-serif font-bold text-sm">Keyboard Shortcuts</h3>
+        <h3 id="shortcutsModalHeading" class="font-sans font-bold text-sm">Keyboard Shortcuts</h3>
         <button type="button" @click="close" class="text-stone-400 hover:text-stone-600 p-1 cursor-pointer" aria-label="Close shortcuts modal">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />

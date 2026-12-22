@@ -1,5 +1,5 @@
 <template>
-  <div class="invoice-print-page min-h-screen bg-[#ECE7DF] dark:bg-[#0E0C0F] text-stone-900 print:bg-white print:min-h-0 flex flex-col font-sans select-none">
+  <div class="invoice-print-page min-h-screen bg-[#ECE7DF] dark:bg-[#0E0C0F] text-stone-900 print:bg-white print:min-h-0 flex flex-col font-sans select-none" :class="{ 'is-a5-print': activeFormat === 'a5' }">
     
     <!-- ON-SCREEN TOP CONTROL BAR (STRICTLY HIDDEN DURING PRINT) -->
     <header class="print:hidden sticky top-0 z-50 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 px-4 md:px-8 py-3 flex items-center justify-between shadow-xs">
@@ -78,7 +78,7 @@
         />
       </div>
 
-      <p v-else-if="loading" role="status" class="print:hidden">Loading invoice?</p>
+      <p v-else-if="loading" role="status" class="print:hidden">Loading invoice...</p>
       <div v-else class="text-center p-8 bg-white dark:bg-stone-900 rounded-3xl shadow-sm border border-stone-200 dark:border-stone-800 max-w-md print:hidden">
         <h2 class="text-lg font-bold text-stone-900 dark:text-stone-100 mb-1">Invoice Not Found</h2>
         <p class="text-xs text-stone-500 mb-4">No active or archived transaction matches this request.</p>
@@ -113,7 +113,7 @@ useHead({
 const route = useRoute()
 const router = useRouter()
 const { fetchSale, lookupSale, storeSettings, recordInvoicePrint } = usePosState()
-const { isFeatureEnabled } = usePlatformConfig()
+const { isFeatureEnabled, loadPlatformConfig } = usePlatformConfig()
 
 const exchangeRate = computed(() => storeSettings.value?.exchangeRate || 4100)
 const activeFormat = ref<'a5' | '80mm'>(
@@ -136,6 +136,8 @@ watch(() => [route.query.id, route.query.ref], async ([id, reference], _, onClea
   loading.value = true
   targetInvoice.value = null
   try {
+    await loadPlatformConfig().catch(() => null)
+    if (!isFeatureEnabled('a5_invoice')) activeFormat.value = '80mm'
     const key = String(reference || id || '')
     if (key) {
       const invoice = /^\d+$/.test(key) && !reference ? await fetchSale(key) : await lookupSale(key)
@@ -180,7 +182,7 @@ const triggerPrint = () => {
     margin: 0;
   }
 
-  .invoice-print-page {
+  .invoice-print-page.is-a5-print {
     page: a5-invoice;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;

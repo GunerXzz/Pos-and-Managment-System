@@ -338,7 +338,7 @@
           <div id="print-area" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 justify-items-center">
             <div 
               v-for="prod in selectedProductsToPrint" 
-              :key="prod.id + Math.random()" 
+              :key="prod.id" 
               class="bg-white p-3 border border-dashed border-gray-400 rounded-xl flex flex-col items-center justify-between text-black break-inside-avoid shadow-sm print:shadow-none w-44 min-h-[140px] label-card text-center"
             >
               <div class="text-[11px] font-bold text-gray-900 mb-1 uppercase tracking-wider line-clamp-2 w-full leading-tight">
@@ -526,9 +526,13 @@ const closeQrModal = () => {
   showQrModal.value = false
 }
 
-const printQr = () => {
+const printQr = async () => {
   const printContents = document.getElementById('print-area').innerHTML;
   const printWindow = window.open('', '', 'height=650,width=850');
+  if (!printWindow) {
+    await showAlert('Please allow pop-ups in your browser to print product labels.', 'Pop-up Blocked', 'warning')
+    return
+  }
   printWindow.document.write('<html><head><title>Print Product Labels</title>');
   printWindow.document.write('<style>');
   printWindow.document.write('body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 20px; color: black; background: white; }');

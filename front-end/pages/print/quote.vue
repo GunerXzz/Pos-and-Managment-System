@@ -71,6 +71,7 @@
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuotes, type QuoteRecord } from '~/composables/useQuotes'
+import { usePlatformConfig } from '~/composables/usePlatformConfig'
 
 definePageMeta({
   layout: false
@@ -83,6 +84,7 @@ useHead({
 const route = useRoute()
 const router = useRouter()
 const { fetchQuote } = useQuotes()
+const { loadPlatformConfig } = usePlatformConfig()
 
 const targetQuote = ref<QuoteRecord | null>(null)
 const loading = ref(true)
@@ -92,6 +94,7 @@ watch(() => route.query.id, async (id) => {
   loading.value = true
   targetQuote.value = null
   try {
+    await loadPlatformConfig().catch(() => null)
     if (id) {
       targetQuote.value = await fetchQuote(String(id))
     }

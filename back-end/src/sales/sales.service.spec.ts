@@ -71,4 +71,19 @@ describe('POS Pricing & Return Math', () => {
     expect(refund.toNumber()).toBe(22.5);
     expect(netSales.toNumber()).toBe(45.0);
   });
+
+  it('computes USD/KHR cash change using the active dynamic exchange rate instead of hardcoded 4100', () => {
+    const dynamicRate = new Decimal(4000);
+    // Sale total $10.00 (40,000 KHR), customer pays $20.00 USD and asks for KHR change
+    const grandTotal = new Decimal(10);
+    const tenderedUsd = new Decimal(20);
+    const excessUsd = Decimal.max(0, tenderedUsd.minus(grandTotal));
+    const changeKhr = roundKHR(excessUsd.times(dynamicRate));
+    expect(changeKhr.toNumber()).toBe(40000);
+
+    // Mixed tender: $5.00 USD + 20,000 KHR on $10.00 (40,000 KHR) sale -> exact 0 KHR change
+    const totalTenderedKhr = new Decimal(5).times(dynamicRate).plus(20000);
+    const totalKHR = roundKHR(grandTotal.times(dynamicRate));
+    expect(totalTenderedKhr.minus(totalKHR).toNumber()).toBe(0);
+  });
 });

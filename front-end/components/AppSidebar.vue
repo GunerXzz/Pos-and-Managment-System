@@ -92,7 +92,7 @@
       </div>
 
       <!-- PROMINENT POS BUTTON (Theme Gold Brand Pill) -->
-      <div class="p-4 pb-2">
+      <div v-if="canUsePos" class="p-4 pb-2">
         <NuxtLink
           to="/pos"
           @click="closeSidebar()"
@@ -100,7 +100,7 @@
             isCollapsed ? 'w-12 h-12 justify-center mx-auto' : 'w-full py-3 px-4 justify-start gap-3',
             'flex items-center bg-gradient-to-r from-[#C5A059] to-[#E6C98A] text-stone-900 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 btn-press group'
           ]"
-          :title="$t('pos')"
+          :title="$t('nav.pos')"
         >
           <div class="w-7 h-7 rounded-full bg-[#7A1A24] flex items-center justify-center text-[#E6C98A] flex-shrink-0 shadow-xs group-hover:rotate-90 transition-transform duration-300">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
@@ -109,10 +109,10 @@
           </div>
           <div v-if="!isCollapsed" class="flex flex-col text-left">
             <span class="text-xs font-black uppercase tracking-wider text-stone-900 leading-none">
-              {{ $t('pos') }}
+              {{ $t('nav.pos') }}
             </span>
             <span class="text-[10px] text-stone-800/80 font-bold mt-0.5">
-              Point of Sale Terminal
+              {{ $t('nav.pos_terminal') }}
             </span>
           </div>
         </NuxtLink>
@@ -159,7 +159,7 @@
             v-if="!isCollapsed"
             class="px-4 text-[11px] font-bold text-stone-400 uppercase tracking-wider"
           >
-            Fabric & Inventory
+            {{ $t('nav.fabric_inventory') }}
           </p>
           <div v-else class="my-1 border-t border-white/10"></div>
         </div>
@@ -261,7 +261,7 @@
             v-if="!isCollapsed"
             class="px-4 text-[11px] font-bold text-stone-400 uppercase tracking-wider"
           >
-            Orders & Management
+            {{ $t('nav.orders_management') }}
           </p>
           <div v-else class="my-1 border-t border-white/10"></div>
         </div>
@@ -295,12 +295,12 @@
               ? 'bg-[#7A1A24] text-white shadow-md font-bold'
               : 'text-stone-300 hover:text-white hover:bg-white/10 hover:translate-x-1'
           ]"
-          title="Quotations"
+          :title="$t('nav.quotations')"
         >
           <svg xmlns="http://www.w3.org/2000/svg" :class="['h-5 w-5 flex-shrink-0', $route.path === '/quotes' ? 'text-[#E6C98A]' : 'text-stone-400']" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          <span v-if="!isCollapsed">Quotations</span>
+          <span v-if="!isCollapsed">{{ $t('nav.quotations') }}</span>
         </NuxtLink>
 
         <NuxtLink
@@ -314,12 +314,31 @@
               ? 'bg-[#7A1A24] text-white shadow-md font-bold'
               : 'text-stone-300 hover:text-white hover:bg-white/10 hover:translate-x-1'
           ]"
-          title="Register Shifts"
+          :title="$t('nav.registers')"
         >
           <svg xmlns="http://www.w3.org/2000/svg" :class="['h-5 w-5 flex-shrink-0', $route.path === '/registers' ? 'text-[#E6C98A]' : 'text-stone-400']" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
-          <span v-if="!isCollapsed">Register Shifts</span>
+          <span v-if="!isCollapsed">{{ $t('nav.registers') }}</span>
+        </NuxtLink>
+
+        <NuxtLink
+          v-if="isFeatureEnabled('universal_history')"
+          to="/history"
+          @click="closeSidebar()"
+          :class="[
+            isCollapsed ? 'justify-center px-2 py-3' : 'px-4 py-2.5 gap-3.5',
+            'flex items-center rounded-2xl transition-all duration-200 btn-press font-semibold text-sm',
+            $route.path === '/history'
+              ? 'bg-[#7A1A24] text-white shadow-md font-bold'
+              : 'text-stone-300 hover:text-white hover:bg-white/10 hover:translate-x-1'
+          ]"
+          :title="$t('nav.universal_history')"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" :class="['h-5 w-5 flex-shrink-0', $route.path === '/history' ? 'text-[#E6C98A]' : 'text-stone-400']" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span v-if="!isCollapsed">{{ $t('nav.universal_history') }}</span>
         </NuxtLink>
 
         <NuxtLink
@@ -342,7 +361,7 @@
         </NuxtLink>
 
         <NuxtLink
-          v-if="isFeatureEnabled('users_roles')"
+          v-if="isAdminOrOwner && isFeatureEnabled('users_roles')"
           to="/users"
           @click="closeSidebar()"
           :class="[
@@ -361,7 +380,7 @@
         </NuxtLink>
 
         <NuxtLink
-          v-if="isFeatureEnabled('users_roles')"
+          v-if="isAdminOrOwner && isFeatureEnabled('users_roles')"
           to="/groups"
           @click="closeSidebar()"
           :class="[
@@ -380,7 +399,7 @@
         </NuxtLink>
 
         <NuxtLink
-          v-if="isFeatureEnabled('activity_logs')"
+          v-if="isAdminOrOwner && isFeatureEnabled('activity_logs')"
           to="/activity-logs"
           @click="closeSidebar()"
           :class="[
@@ -405,7 +424,7 @@
               v-if="!isCollapsed"
               class="px-4 text-[11px] font-bold text-[#C5A059] uppercase tracking-wider"
             >
-              Platform Owner
+              {{ $t('nav.platform_owner') }}
             </p>
             <div v-else class="my-1 border-t border-[#C5A059]/30"></div>
           </div>
@@ -420,13 +439,13 @@
                 ? 'bg-[#7A1A24] text-white border-[#C5A059]/60 shadow-md font-bold'
                 : 'text-[#E6C98A] border-[#C5A059]/25 bg-[#C5A059]/10 hover:bg-[#C5A059]/20 hover:text-white hover:translate-x-1'
             ]"
-            title="Platform Control"
+            :title="$t('nav.platform_control')"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0 text-[#C5A059]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <span v-if="!isCollapsed">Platform Control</span>
+            <span v-if="!isCollapsed">{{ $t('nav.platform_control') }}</span>
           </NuxtLink>
         </template>
 
@@ -455,7 +474,7 @@
                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
               />
             </svg>
-            <span v-if="!isCollapsed">Sign Out</span>
+            <span v-if="!isCollapsed">{{ $t('nav.sign_out') }}</span>
           </button>
         </div>
       </nav>
@@ -464,7 +483,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useStoreBranding } from '~/composables/useStoreBranding'
 import { usePlatformConfig } from '~/composables/usePlatformConfig'
 
@@ -479,7 +498,9 @@ const closeSidebar = () => {
   emit('update:isOpen', false)
 }
 
-const { logout: endSession } = usePosState()
+const { logout: endSession, currentUser } = usePosState()
+const isAdminOrOwner = computed(() => ['ADMIN', 'PLATFORM_OWNER'].includes(currentUser.value?.role || ''))
+const canUsePos = computed(() => currentUser.value?.role !== 'AUDITOR')
 
 const logout = async () => {
   const { showConfirm } = useUiAlert()

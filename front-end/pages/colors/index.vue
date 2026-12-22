@@ -3,11 +3,6 @@
     <!-- Header with Breadcrumbs & Action -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <div class="flex items-center gap-2 text-xs text-stone-400 mb-1">
-          <span>{{ $t('nav.inventory') }}</span>
-          <span>/</span>
-          <span class="text-stone-700 dark:text-stone-300 font-medium">{{ $t('nav.colors') }}</span>
-        </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100">
           {{ $t('nav.colors') }}
         </h1>
@@ -16,7 +11,7 @@
         </p>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div v-if="canManageCatalog" class="flex items-center gap-2">
         <NuxtLink 
           to="/colors/add" 
           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#7A1A24] hover:bg-[#94222E] text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all btn-press cursor-pointer"
@@ -59,7 +54,7 @@
               <th class="py-3.5 px-5 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.swatch') }}</th>
               <th class="py-3.5 px-5 font-bold uppercase tracking-wider text-[11px]">{{ $t('table.name') }}</th>
               <th class="py-3.5 px-5 font-bold uppercase tracking-wider text-[11px]">HEX</th>
-              <th class="py-3.5 px-5 font-bold uppercase tracking-wider text-[11px] text-right">{{ $t('table.actions') }}</th>
+              <th v-if="canManageCatalog" class="py-3.5 px-5 font-bold uppercase tracking-wider text-[11px] text-right">{{ $t('table.actions') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-stone-100 dark:divide-stone-800/60">
@@ -99,7 +94,7 @@
               <td class="py-3.5 px-5 font-mono font-bold text-xs text-[#7A1A24] dark:text-[#E6C98A]">
                 {{ color.code }}
               </td>
-              <td class="py-3.5 px-5 text-right">
+              <td v-if="canManageCatalog" class="py-3.5 px-5 text-right">
                 <div class="flex items-center justify-end gap-1.5">
                   <NuxtLink 
                     :to="'/colors/edit?id=' + color.id" 
@@ -135,7 +130,8 @@
 import { ref, computed } from 'vue'
 import { usePosState } from '~/composables/usePosState'
 
-const { colors, deleteColor: stateDeleteColor } = usePosState()
+const { colors, currentUser, deleteColor: stateDeleteColor } = usePosState()
+const canManageCatalog = computed(() => ['ADMIN', 'PLATFORM_OWNER'].includes(currentUser.value?.role || ''))
 const { showConfirm, showAlert } = useUiAlert()
 const searchQuery = ref('')
 

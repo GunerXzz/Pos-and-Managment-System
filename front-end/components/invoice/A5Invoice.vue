@@ -256,7 +256,7 @@
                 <p v-if="validUntil" class="font-mono text-stone-800">
                   Valid Until: <span class="font-bold">{{ validUntil }}</span>
                 </p>
-                <p v-if="quoteNotes" class="text-stone-700 font-khmer whitespace-pre-line">
+                <p v-if="quoteNotes" class="text-stone-700 font-khmer whitespace-pre-line line-clamp-3">
                   {{ quoteNotes }}
                 </p>
                 <p class="text-[7.8px] text-stone-500 leading-relaxed">

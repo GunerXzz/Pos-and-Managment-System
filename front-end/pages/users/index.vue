@@ -173,8 +173,14 @@ const handleDeleteUser = async (user) => {
     "Delete User Profile"
   )
   if (result.isConfirmed) {
-    stateDeleteUser(user.id)
-    showAlert(`User "${user.name}" deleted successfully!`, "Deleted", "success")
+    try {
+      await stateDeleteUser(user.id)
+      await showAlert(`User "${user.name}" deleted successfully!`, "Deleted", "success")
+    } catch (error) {
+      if (error?.statusCode !== 401) {
+        await showAlert(error?.message || 'Could not delete user account.', 'Delete Failed', 'error')
+      }
+    }
   }
 }
 </script>

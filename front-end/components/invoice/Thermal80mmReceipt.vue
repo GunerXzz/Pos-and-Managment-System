@@ -8,7 +8,7 @@
       <div v-if="storeLogo" class="w-11 h-11 mx-auto mb-1 rounded overflow-hidden flex items-center justify-center">
         <img :src="storeLogo" :alt="storeNameEn" class="max-w-full max-h-full object-contain" />
       </div>
-      <h2 class="font-serif font-black text-base text-[#7A1A24] uppercase tracking-wider">
+      <h2 class="font-sans font-black text-base text-[#7A1A24] uppercase tracking-wider">
         {{ storeNameEn }}
       </h2>
       <p class="text-[10px] text-stone-600 font-khmer">{{ storeNameKm }}</p>
